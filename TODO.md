@@ -44,31 +44,36 @@
 -   [x] `Claude write unit tests`
 
 ## Vector operations
-
--   [ ] `vec3d_dot(a, b)` --- Dot product
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_cross(a, b)` --- Cross product
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_length_sq(v)` --- Squared magnitude
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_length(v)` --- Magnitude
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_normalize(v)` --- Normalize vector
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_distance_sq(a, b)` --- Squared distance
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_distance(a, b)` --- Distance
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_lerp(a, b, t)` --- Linear interpolation
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
+-   [x] `vec3d_sum(a, b)` --- Sum of vector
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_dot(a, b)` --- Dot product
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_cross(a, b)` --- Cross product
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_length_sq(v)` --- Squared magnitude
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_length(v)` --- Magnitude
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_norm(v)` --- Normalize vector
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_dist_sq(a, b)` --- Squared distance
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_dist(a, b)` --- Distance
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_lerp_clamped(a, b, t)` --- Linear interpolation
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_lerp_unclmaped(a, b, t)` --- Linear interpolation
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
 -   [ ] `vec3d_project(a, b)` --- Project `a` onto `b`
     -   [ ] x1 scalar
     -   [ ] x8 SIMD

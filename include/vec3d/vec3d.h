@@ -6,5 +6,4 @@
 #include <vec3d/vector.h>
 
 
-
 #endif

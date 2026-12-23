@@ -2,6 +2,7 @@ CC = clang
 
 BUILD_DIR = build
 INCLUDES = -Iinclude
+JOBS = 16
 
 SRC = $(wildcard src/vec3d/*.c) \
       $(wildcard src/vec3d/*/*.c) \
@@ -19,6 +20,7 @@ CFLAGS += -Wformat=2 -Wundef -Wcast-align
 CFLAGS += -Wdouble-promotion -Wfloat-equal
 CFLAGS += -Werror
 CFLAGS += -O2 -mavx2
+
 
 .PHONY: all test clean
 
