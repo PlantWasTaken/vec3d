@@ -36,8 +36,23 @@ VEC3D_EXPORT void vec3dx8_dist(const vec3dx8* restrict a, const vec3dx8* restric
 VEC3D_EXPORT vec3d vec3d_lerp_clamped(vec3d a, vec3d b, float t);
 VEC3D_EXPORT void vec3dx8_lerp_clamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
 
-
 VEC3D_EXPORT vec3d vec3d_lerp_unclamped(vec3d a, vec3d b, float t);
 VEC3D_EXPORT void vec3dx8_lerp_unclamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+
+VEC3D_EXPORT vec3d vec3d_proj(vec3d a, vec3d b);
+VEC3D_EXPORT void vec3dx8_proj(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
+
+VEC3D_EXPORT vec3d vec3d_proj_norm(vec3d a, vec3d b);
+VEC3D_EXPORT void vec3dx8_proj_norm(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
+    
+VEC3D_EXPORT vec3d vec3d_reflect(vec3d v, vec3d n);
+VEC3D_EXPORT void vec3dx8_reflect(const vec3dx8* restrict v, const vec3dx8* restrict n, vec3dx8* restrict r);
+
+VEC3D_EXPORT vec3d vec3d_reflect_norm(vec3d v, vec3d n);
+VEC3D_EXPORT void vec3dx8_reflect_norm(const vec3dx8* restrict v, const vec3dx8* restrict n, vec3dx8* restrict r);
+
+VEC3D_EXPORT vec3d vec3d_refract_norm(vec3d incident, vec3d normal, float eta);
+VEC3D_EXPORT void vec3dx8_refract_norm(const vec3dx8 *restrict incident,const vec3dx8 *restrict normal,float eta,vec3dx8 *restrict r);
+
 
 #endif

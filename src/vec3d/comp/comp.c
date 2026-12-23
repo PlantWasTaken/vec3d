@@ -8,7 +8,21 @@
 
 void assert_near(float actual, float expected)
 {
-    assert(fabsf(actual - expected) <= EPSILON);
+    if (fabsf(actual - expected) > EPSILON) {
+        printf(
+            "Assertion failed: values are not approximately equal.\n"
+            "  Expected: %f\n"
+            "  Actual:   %f\n"
+            "  Difference: %f\n"
+            "  Tolerance:  %f\n",
+            (double)expected,
+            (double)actual,
+            (double)fabsf(actual - expected),
+            (double)EPSILON
+        );
+
+        assert(fabsf(actual - expected) <= EPSILON);
+    }
 }
 
 void check_vec3d(vec3d actual, vec3d expected)

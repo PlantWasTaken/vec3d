@@ -74,16 +74,22 @@
 -   [x] `vec3d_lerp_unclmaped(a, b, t)` --- Linear interpolation
     -   [x] x1 scalar
     -   [x] x8 SIMD
--   [ ] `vec3d_project(a, b)` --- Project `a` onto `b`
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_reflect(v, n)` --- Reflection
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_refract(v, n, eta)` --- Refraction
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `Claude write unit tests`
+-   [x] `vec3d_proj(a, b)` --- Project `a` onto `b`
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_proj_norm(a, b)` --- Project `a` onto `b`
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_reflect(v, n)` --- Reflection
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_reflect_norm(v, n)` --- Reflection
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_refract(v, n, eta)` --- Refraction
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `Claude write unit tests`
 
 ## Rays
 
