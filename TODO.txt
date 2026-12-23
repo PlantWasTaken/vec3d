@@ -1,0 +1,68 @@
+each function described below needs a corresponding
+x8 SIMD, and x1 scalar implementation
+
+Epsilong to be set at 1e-6f
+
+Arithmetic
+vec3d_add(a, b)	Vector addition
+vec3d_sub(a, b)	Vector subtraction
+vec3d_mul(a, b)	Component-wise multiplication
+vec3d_div(a, b)	Component-wise division
+vec3d_scale(v, s)	Scalar multiplication
+vec3d_neg(v)	Vector negation
+vec3d_abs(v)	Absolute components
+vec3d_min(a, b)	Component-wise minimum
+vec3d_max(a, b)	Component-wise maximum
+vec3d_clamp(v, min, max)	Component-wise clamping
+
+vec3d_dot(a, b)	Dot product
+vec3d_cross(a, b)	Cross product
+vec3d_length_sq(v)	Squared magnitude
+vec3d_length(v)	Magnitude
+vec3d_normalize(v)	Normalize vector
+vec3d_distance_sq(a, b)	Squared distance
+vec3d_distance(a, b)	Distance
+vec3d_lerp(a, b, t)	Linear interpolation
+vec3d_project(a, b)	Project a onto b
+vec3d_reflect(v, n)	Reflection
+vec3d_refract(v, n, eta)	Refraction
+
+ray_at(r, t)	Calculate position along ray
+ray_translate(r, offset)	Translate ray origin
+ray_normalize(r)	Normalize direction
+ray_reflect(r, normal)	Create reflected ray
+ray_refract(r, normal, eta)	Create refracted ray
+
+vec3d_rotate_x(v, angle)	Rotate around X
+vec3d_rotate_y(v, angle)	Rotate around Y
+vec3d_rotate_z(v, angle)	Rotate around Z
+vec3d_to_local(v, basis)	Transform to local coordinates
+vec3d_to_world(v, basis)	Transform to world coordinates
+vec3d_orthogonal(v)	Generate perpendicular vector
+vec3d_basis(normal)	Generate orthonormal basis
+
+vec3d_random()	Random vector
+vec3d_random_range(min, max)	Random vector in range
+vec3d_random_in_sphere()	Uniform volume sampling
+vec3d_random_on_sphere()	Uniform sphere surface sampling
+vec3d_random_in_hemisphere(n)	Uniform hemisphere sampling
+vec3d_random_in_disk()	Uniform disk sampling
+vec3d_random_cosine_hemisphere(n)	Cosine-weighted hemisphere sampling
+
+CAMERA OPERATIONS
+camera_init()	Initialize camera
+camera_look_at()	Orient camera toward target
+camera_set_fov()	Set field of view
+camera_set_aspect()	Set aspect ratio
+camera_get_ray(u, v)	Generate ray through pixel
+camera_get_ray_jittered(u, v)	Generate antialiased ray
+
+COLOURS
+color_add()	Add RGB values
+color_scale()	Scale RGB
+color_mul()	Component-wise multiplication
+color_clamp()	Clamp RGB
+color_gamma_correct()	Gamma correction
+color_linear_to_srgb()	Convert linear RGB to sRGB
+color_tonemap()	Tone mapping
+color_pack_rgba()	Pack into 32-bit pixel
