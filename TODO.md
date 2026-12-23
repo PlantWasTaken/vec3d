@@ -90,50 +90,91 @@
     -   [x] x1 scalar
     -   [x] x8 SIMD
 -   [x] `Claude write unit tests`
-
 ## Rays
 
--   [ ] `ray_at(r, t)` --- Calculate position along ray
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `ray_translate(r, offset)` --- Translate ray origin
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `ray_normalize(r)` --- Normalize direction
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `ray_reflect(r, normal)` --- Create reflected ray
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `ray_refract(r, normal, eta)` --- Create refracted ray
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `Claude write unit tests`
+- [ ] `ray_at(r, t)` — Calculate position along ray
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_translate(r, offset)` — Translate ray origin
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_normalize(r)` — Normalize direction
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_reflect(r, normal)` — Create reflected ray
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_refract(r, normal, eta)` — Create refracted ray
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_closest_point(r, point)` — Find closest point on ray to a point
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_distance_sq(r, point)` — Squared distance from point to ray
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_distance(r, point)` — Distance from point to ray
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_transform(r, transform)` — Transform ray origin and direction
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_is_valid(r)` — Check whether ray has valid finite components and nonzero direction
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_intersect_plane(r, plane, t)` — Intersect ray with plane
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] Write unit tests
 
 ## Rotations and basis
 
--   [ ] `vec3d_rotate_x(v, angle)` --- Rotate around X
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_rotate_y(v, angle)` --- Rotate around Y
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_rotate_z(v, angle)` --- Rotate around Z
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_to_local(v, basis)` --- Transform to local coordinates
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_to_world(v, basis)` --- Transform to world coordinates
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_orthogonal(v)` --- Generate perpendicular vector
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_basis(normal)` --- Generate orthonormal basis
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `Claude write unit tests`
+### Rotations
+- [ ] `vec3d_rotate_x(v, angle)` — Rotate around X axis
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_rotate_y(v, angle)` — Rotate around Y axis
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_rotate_z(v, angle)` — Rotate around Z axis
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_rotate_axis(v, axis, angle)` — Rotate around arbitrary axis (Rodrigues' rotation formula)
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+
+### Coordinate transformations
+- [ ] `vec3d_to_local(v, basis)` — Transform world vector into local coordinates
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_to_world(v, basis)` — Transform local vector into world coordinates
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+
+### Basis generation
+- [ ] `vec3d_orthogonal(v)` — Generate perpendicular vector
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_basis(normal)` — Generate orthonormal basis from normal
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_basis_from_vectors(a, b)` — Generate orthonormal basis from two vectors
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+
+### Additional utilities
+- [ ] `vec3d_rotate_towards(a, b, max_angle)` — Rotate vector toward another by a maximum angle
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_angle(a, b)` — Angle between two vectors
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `vec3d_signed_angle(a, b, axis)` — Signed angle around an axis
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+
+- [ ] Write unit tests
+
 ## Random sampling
 
 -   [ ] `vec3d_random()` --- Random vector
@@ -158,6 +199,47 @@
     hemisphere sampling
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
+
+## Geometry and intersections
+
+### Primitive intersections
+- [ ] `ray_intersect_sphere(r, sphere, t)` — Ray-sphere intersection
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_intersect_plane(r, plane, t)` — Ray-plane intersection
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_intersect_triangle(r, triangle, t)` — Ray-triangle intersection (Möller–Trumbore)
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_intersect_aabb(r, aabb, t)` — Ray-axis-aligned bounding box intersection
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_intersect_obb(r, obb, t)` — Ray-oriented bounding box intersection
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `ray_intersect_capsule(r, capsule, t)` — Ray-capsule intersection
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] Write unit tests
+
+### Geometry utilities
+- [ ] `sphere_contains_point(sphere, point)`
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `aabb_contains_point(aabb, point)`
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `triangle_normal(triangle)` — Calculate triangle normal
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `triangle_area(triangle)` — Calculate triangle area
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] `closest_point_triangle(triangle, point)` — Closest point on triangle
+    - [ ] x1 scalar
+    - [ ] x8 SIMD
+- [ ] Write unit tests
 
 ## Camera operations
 
