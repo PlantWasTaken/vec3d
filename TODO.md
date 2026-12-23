@@ -27,20 +27,21 @@
     -   [x] x1 scalar
     -   [x] x8 SIMD
 -   [x] `vec3d_neg(v)` --- Vector negation
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_abs(v)` --- Absolute components
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_min(a, b)` --- Component-wise minimum
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_max(a, b)` --- Component-wise maximum
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_clamp(v, min, max)` --- Component-wise clamping
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_abs(v)` --- Absolute components
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_min(a, b)` --- Component-wise minimum
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_max(a, b)` --- Component-wise maximum
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `vec3d_clamp(v, min, max)` --- Component-wise clamping
+    -   [x] x1 scalar
+    -   [x] x8 SIMD
+-   [x] `Claude write unit tests`
 
 ## Vector operations
 
@@ -77,6 +78,7 @@
 -   [ ] `vec3d_refract(v, n, eta)` --- Refraction
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
+-   [ ] `Claude write unit tests`
 
 ## Rays
 
@@ -95,6 +97,7 @@
 -   [ ] `ray_refract(r, normal, eta)` --- Create refracted ray
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
+-   [ ] `Claude write unit tests`
 
 ## Rotations and basis
 
@@ -119,7 +122,7 @@
 -   [ ] `vec3d_basis(normal)` --- Generate orthonormal basis
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
-
+-   [ ] `Claude write unit tests`
 ## Random sampling
 
 -   [ ] `vec3d_random()` --- Random vector

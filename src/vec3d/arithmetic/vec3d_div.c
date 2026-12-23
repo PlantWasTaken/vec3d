@@ -3,9 +3,9 @@
 
 vec3d vec3d_div(vec3d a, vec3d b) {
     return (vec3d) {
-        a.x * b.x,
-        a.y * b.y,
-        a.z * b.z
+        a.x / b.x,
+        a.y / b.y,
+        a.z / b.z
     };
 }
 

@@ -1,12 +1,18 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-//use immintrin def in code
-//typedef __m256  f32x8;
-//typedef __m256d f64x4;
-//typedef __m256i si256;
+//SIMD
+typedef struct{
+    float x[8];
+    float y[8];
+    float z[8];
+} vec3dx8;
 
-//bit x amount = 256
-
+//SCALAR
+typedef struct{
+    float x;
+    float y;
+    float z;
+} vec3d;
 
 #endif
