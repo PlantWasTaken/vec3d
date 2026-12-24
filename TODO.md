@@ -133,16 +133,16 @@
 ## Rotations and basis
 
 ### Rotations
-- [ ] `vec3d_rotate_x(v, angle)` — Rotate around X axis
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `vec3d_rotate_y(v, angle)` — Rotate around Y axis
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `vec3d_rotate_z(v, angle)` — Rotate around Z axis
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `vec3d_rotate_axis(v, axis, angle)` — Rotate around arbitrary axis (Rodrigues' rotation formula)
+- [x] `vec3d_rotate_x(v, angle)` — Rotate around X axis
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_rotate_y(v, angle)` — Rotate around Y axis
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_rotate_z(v, angle)` — Rotate around Z axis
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_rotate_axis(v, axis, angle)` — Rotate around arbitrary axis (Rodrigues' rotation formula)
     - [ ] x1 scalar
     - [ ] x8 SIMD
 
