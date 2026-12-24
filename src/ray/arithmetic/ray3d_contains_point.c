@@ -11,7 +11,7 @@ bool ray3d_contains_point(ray3d ray, vec3d point) {
 void ray3dx8_contains_point(
     const ray3dx8 *restrict ray,
     const vec3dx8 *restrict point,
-    uint32_t *restrict r
+    uint32_t *restrict ret
 ) {
     float dist_sq[8];
 
@@ -27,5 +27,5 @@ void ray3dx8_contains_point(
         _mm256_set1_epi32(1)
     );
 
-    _mm256_storeu_si256((__m256i *)r, result);
+    _mm256_storeu_si256((void *)ret, result);
 }

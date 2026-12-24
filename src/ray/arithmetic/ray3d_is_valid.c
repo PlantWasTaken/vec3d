@@ -77,5 +77,5 @@ void ray3dx8_is_valid(
         ones
     );
 
-    _mm256_storeu_si256((__m256i *)ret, result);
+    _mm256_storeu_si256((void *)ret, result);
 }
