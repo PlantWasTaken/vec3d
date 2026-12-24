@@ -92,39 +92,42 @@
 -   [x] `Claude write unit tests`
 ## Rays
 
-- [ ] `ray_at(r, t)` — Calculate position along ray
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_translate(r, offset)` — Translate ray origin
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_normalize(r)` — Normalize direction
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_reflect(r, normal)` — Create reflected ray
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_refract(r, normal, eta)` — Create refracted ray
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_closest_point(r, point)` — Find closest point on ray to a point
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_distance_sq(r, point)` — Squared distance from point to ray
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_distance(r, point)` — Distance from point to ray
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
+- [x] `ray_at(r, t)` — Calculate position along ray
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_translate(r, offset)` — Translate ray origin
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_normalize(r)` — Normalize direction
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_reflect(r, normal)` — Create reflected ray
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_reflect_norm(r, normal)` — Create reflected ray
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_refract(r, normal, eta)` — Create refracted ray
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_closest_point(r, point)` — Find closest point on ray to a point
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_distance_sq(r, point)` — Squared distance from point to ray
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_distance(r, point)` — Distance from point to ray
+    - [x] x1 scalar
+    - [x] x8 SIMD
 - [ ] `ray_transform(r, transform)` — Transform ray origin and direction
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `ray_is_valid(r)` — Check whether ray has valid finite components and nonzero direction
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_intersect_plane(r, plane, t)` — Intersect ray with plane
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
+- [x] `ray_is_valid(r)` — Check whether ray has valid finite components and nonzero direction
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `ray_contains_point(r)` — Check whether ray contains point finite components and nonzero direction
+    - [x] x1 scalar
+    - [x] x8 SIMD
 - [ ] Write unit tests
 
 ## Rotations and basis

@@ -24,4 +24,5 @@ typedef struct {
     vec3d origin;
     vec3d direction;
 } ray;
+
 #endif

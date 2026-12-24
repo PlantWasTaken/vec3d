@@ -4,7 +4,6 @@
 
 vec3d vec3d_abs(vec3d v) {
     return (vec3d){fabsf(v.x), fabsf(v.y), fabsf(v.z)};
-
 }
 
 void vec3dx8_abs(
