@@ -1,5 +1,5 @@
-#ifndef TYPES_H
-#define TYPES_H
+#ifndef VEC3D_TYPES_H
+#define VEC3D_TYPES_H
 
 //SIMD
 typedef struct {
@@ -14,15 +14,5 @@ typedef struct {
     float y;
     float z;
 } vec3d;
-
-typedef struct {
-    vec3dx8 origin;
-    vec3dx8 direction;
-} rayx8;
-
-typedef struct {
-    vec3d origin;
-    vec3d direction;
-} ray;
 
 #endif

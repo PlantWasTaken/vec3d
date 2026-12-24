@@ -717,6 +717,139 @@ static void test_random_on_cylinder(void)
     check_vec3dx8(&result, &expected);
 }
 
+static void test_random_in_aabb(void)
+{
+    const aabb3d box = {
+        .min = {-2.0f, -3.0f, -4.0f},
+        .max = { 2.0f,  3.0f,  4.0f}
+    };
+
+    const vec3d u = {0.25f, 0.50f, 0.75f};
+
+    const vec3d r = aabb3d_random_in_aabb(box, u);
+
+    assert_near(r.x, -1.0f);
+    assert_near(r.y,  0.0f);
+    assert_near(r.z,  2.0f);
+
+    assert_near(fminf(fmaxf(r.x, box.min.x), box.max.x), r.x);
+    assert_near(fminf(fmaxf(r.y, box.min.y), box.max.y), r.y);
+    assert_near(fminf(fmaxf(r.z, box.min.z), box.max.z), r.z);
+
+    const aabb3d boxes[8] = {
+        {{-1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f}},
+        {{-2.0f, -3.0f, -4.0f}, {2.0f, 3.0f, 4.0f}},
+        {{ 0.0f,  0.0f,  0.0f}, {2.0f, 2.0f, 2.0f}},
+        {{-4.0f, -2.0f, -1.0f}, {4.0f, 2.0f, 1.0f}},
+        {{-3.0f, -5.0f, -7.0f}, {3.0f, 5.0f, 7.0f}},
+        {{ 1.0f,  2.0f,  3.0f}, {5.0f, 6.0f, 7.0f}},
+        {{-5.0f, -4.0f, -3.0f}, {-1.0f, 0.0f, 1.0f}},
+        {{-2.0f, -2.0f, -2.0f}, {2.0f, 2.0f, 2.0f}}
+    };
+
+    const aabb3dx8 input_box = {
+        .min = pack_vec3dx8((vec3d[8]){
+            boxes[0].min, boxes[1].min, boxes[2].min, boxes[3].min,
+            boxes[4].min, boxes[5].min, boxes[6].min, boxes[7].min
+        }),
+        .max = pack_vec3dx8((vec3d[8]){
+            boxes[0].max, boxes[1].max, boxes[2].max, boxes[3].max,
+            boxes[4].max, boxes[5].max, boxes[6].max, boxes[7].max
+        })
+    };
+
+    const vec3dx8 input_u = pack_vec3dx8(random_values);
+
+    vec3dx8 result;
+    vec3d expected_lanes[8];
+
+    for (int i = 0; i < 8; ++i) {
+        expected_lanes[i] = aabb3d_random_in_aabb(
+            boxes[i],
+            random_values[i]
+        );
+    }
+
+    const vec3dx8 expected = pack_vec3dx8(expected_lanes);
+
+    aabb3dx8_random_in_aabb(&input_box, &input_u, &result);
+
+    check_vec3dx8(&result, &expected);
+}
+
+static void test_random_on_aabb(void)
+{
+    const aabb3d box = {
+        .min = {-2.0f, -3.0f, -4.0f},
+        .max = { 2.0f,  3.0f,  4.0f}
+    };
+
+    const vec3d u = {0.05f, 0.50f, 0.75f};
+
+    const vec3d r = aabb3d_random_on_aabb(box, u);
+
+    const int on_x_face =
+        fabsf(r.x - box.min.x) <= EPSILON ||
+        fabsf(r.x - box.max.x) <= EPSILON;
+
+    const int on_y_face =
+        fabsf(r.y - box.min.y) <= EPSILON ||
+        fabsf(r.y - box.max.y) <= EPSILON;
+
+    const int on_z_face =
+        fabsf(r.z - box.min.z) <= EPSILON ||
+        fabsf(r.z - box.max.z) <= EPSILON;
+
+    assert_near(
+        (float)(on_x_face || on_y_face || on_z_face),
+        1.0f
+    );
+
+    assert_near(fminf(fmaxf(r.x, box.min.x), box.max.x), r.x);
+    assert_near(fminf(fmaxf(r.y, box.min.y), box.max.y), r.y);
+    assert_near(fminf(fmaxf(r.z, box.min.z), box.max.z), r.z);
+
+    const aabb3d boxes[8] = {
+        {{-1.0f, -1.0f, -1.0f}, {1.0f, 1.0f, 1.0f}},
+        {{-2.0f, -3.0f, -4.0f}, {2.0f, 3.0f, 4.0f}},
+        {{ 0.0f,  0.0f,  0.0f}, {2.0f, 2.0f, 2.0f}},
+        {{-4.0f, -2.0f, -1.0f}, {4.0f, 2.0f, 1.0f}},
+        {{-3.0f, -5.0f, -7.0f}, {3.0f, 5.0f, 7.0f}},
+        {{ 1.0f,  2.0f,  3.0f}, {5.0f, 6.0f, 7.0f}},
+        {{-5.0f, -4.0f, -3.0f}, {-1.0f, 0.0f, 1.0f}},
+        {{-2.0f, -2.0f, -2.0f}, {2.0f, 2.0f, 2.0f}}
+    };
+
+    const aabb3dx8 input_box = {
+        .min = pack_vec3dx8((vec3d[8]){
+            boxes[0].min, boxes[1].min, boxes[2].min, boxes[3].min,
+            boxes[4].min, boxes[5].min, boxes[6].min, boxes[7].min
+        }),
+        .max = pack_vec3dx8((vec3d[8]){
+            boxes[0].max, boxes[1].max, boxes[2].max, boxes[3].max,
+            boxes[4].max, boxes[5].max, boxes[6].max, boxes[7].max
+        })
+    };
+
+    const vec3dx8 input_u = pack_vec3dx8(random_values);
+
+    vec3dx8 result;
+    vec3d expected_lanes[8];
+
+    for (int i = 0; i < 8; ++i) {
+        expected_lanes[i] = aabb3d_random_on_aabb(
+            boxes[i],
+            random_values[i]
+        );
+    }
+
+    const vec3dx8 expected = pack_vec3dx8(expected_lanes);
+
+    aabb3dx8_random_on_aabb(&input_box, &input_u, &result);
+
+    check_vec3dx8(&result, &expected);
+}
+
 /* Test entrypoint */
 
 void test_generate(void);
@@ -767,4 +900,10 @@ void test_generate(void)
 
     puts("Testing random_on_cylinder");
     test_random_on_cylinder();
+
+    puts("Testing random_in_aabb");
+    test_random_in_aabb();
+
+    puts("Testing random_on_aabb");
+    test_random_on_aabb();
 }

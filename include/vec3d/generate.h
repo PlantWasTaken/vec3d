@@ -3,6 +3,7 @@
 
 #include <vec3d/export.h>
 #include <vec3d/types.h>
+#include <geometry3d/types.h>
 
 VEC3D_EXPORT vec3d vec3d_random_in_sphere(vec3d u);
 VEC3D_EXPORT void vec3dx8_random_in_sphere(const vec3dx8* restrict u, vec3dx8* restrict r);
@@ -97,4 +98,17 @@ VEC3D_EXPORT void vec3dx8_random_on_cylinder(
     vec3dx8 *restrict r
 );
 
+VEC3D_EXPORT vec3d aabb3d_random_in_aabb(aabb3d box, vec3d u);
+VEC3D_EXPORT void aabb3dx8_random_in_aabb(
+    const aabb3dx8 *restrict box,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+
+VEC3D_EXPORT vec3d aabb3d_random_on_aabb(aabb3d box, vec3d u);
+VEC3D_EXPORT void aabb3dx8_random_on_aabb(
+    const aabb3dx8 *restrict box,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
 #endif

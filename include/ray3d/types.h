@@ -1,19 +1,7 @@
-#ifndef TYPES_H
-#define TYPES_H
+#ifndef RAY3D_TYPES_H
+#define RAY3D_TYPES_H
 
-//SIMD
-typedef struct {
-    float x[8];
-    float y[8];
-    float z[8];
-} vec3dx8;
-
-//SCALAR
-typedef struct {
-    float x;
-    float y;
-    float z;
-} vec3d;
+#include <vec3d/types.h>
 
 typedef struct {
     vec3dx8 origin;
