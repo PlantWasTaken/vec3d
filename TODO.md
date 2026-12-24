@@ -1,9 +1,5 @@
 # vec3d TODO
-
-> Track implementation progress in VS Code using the checkboxes.
->
-> **Convention:** Every listed operation needs both an `x1` scalar
-> implementation and an `x8` SIMD implementation. **Epsilon:** `1e-6f`
+`
 
 ## Core
 
@@ -155,13 +151,13 @@
     - [ ] x8 SIMD
 
 ### Basis generation
-- [ ] `vec3d_orthogonal(v)` — Generate perpendicular vector
+- [x] `vec3d_orthogonal(v)` — Generate perpendicular vector
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `vec3d_basis(normal)` — Generate orthonormal basis from normal
+- [x] `vec3d_basis(normal)` — Generate orthonormal basis from normal
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `vec3d_basis_from_vectors(a, b)` — Generate orthonormal basis from two vectors
+- [x] `vec3d_basis_from_vectors(a, b)` — Generate orthonormal basis from two vectors
     - [ ] x1 scalar
     - [ ] x8 SIMD
 
@@ -170,76 +166,85 @@
     - [ ] x1 scalar
     - [ ] x8 SIMD
 - [x] `vec3d_angle(a, b)` — Angle between two vectors
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [x] `vec3d_signed_angle(a, b, axis)` — Signed angle around an axis
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [ ] `vec3d_signed_angle(a, b, axis)` — Signed angle around an axis
     - [ ] x1 scalar
     - [ ] x8 SIMD
 
-- [ ] Write unit tests
+- [x] Write unit tests
 
-## Random sampling (generation)
+# vec3d Generation TODO
 
--   [ ] `vec3d_random()` --- Random vector
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_random_range(min, max)` --- Random vector in range
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_random_in_sphere()` --- Uniform volume sampling
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_random_on_sphere()` --- Uniform sphere surface sampling
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_random_in_hemisphere(n)` --- Uniform hemisphere sampling
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_random_in_disk()` --- Uniform disk sampling
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
--   [ ] `vec3d_random_cosine_hemisphere(n)` --- Cosine-weighted
-    hemisphere sampling
-    -   [ ] x1 scalar
-    -   [ ] x8 SIMD
+> Track implementation progress in VS Code using the checkboxes.
+>
+> **Convention:** Every listed operation needs both an `x1` scalar implementation and an `x8` SIMD implementation. **Epsilon:** `1e-6f`
 
-## Geometry and intersections
+## Random sampling
 
-### Primitive intersections
-- [ ] `ray_intersect_sphere(r, sphere, t)` — Ray-sphere intersection
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_intersect_plane(r, plane, t)` — Ray-plane intersection
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_intersect_triangle(r, triangle, t)` — Ray-triangle intersection (Möller–Trumbore)
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_intersect_aabb(r, aabb, t)` — Ray-axis-aligned bounding box intersection
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_intersect_obb(r, obb, t)` — Ray-oriented bounding box intersection
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `ray_intersect_capsule(r, capsule, t)` — Ray-capsule intersection
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] Write unit tests
+- [x] `vec3d_random_in_sphere(u)` — Uniform random point inside unit sphere
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_on_sphere(u)` — Uniform random direction on unit sphere
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_in_hemisphere(n, u)` — Uniform random direction inside hemisphere
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_in_disk(u)` — Uniform random point inside unit disk (XY plane)
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_cosine_hemisphere(n, u)` — Cosine-weighted hemisphere sampling
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_in_cone(axis, angle, u)` — Uniform random direction inside cone
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_in_sphere_surface(center, radius, u)` — Uniform random point on sphere surface
+    - [x] x1 scalar
+    - [x] x8 SIMD
+- [x] `vec3d_random_in_disk_surface(center, normal, radius, u)` — Uniform random point on disk surface
+    - [x] x1 scalar
+    - [x] x8 SIMD
 
-### Geometry utilities
-- [ ] `sphere_contains_point(sphere, point)`
+## Additional random sampling
+
+- [x] `vec3d_random_on_circle(normal, u)` — Uniform random point on unit circle
+    - [x] x1 scalar
+    - [x] x8 SIMD
+
+- [x] `vec3d_random_in_rectangle(center, u_axis, v_axis, u)` — Uniform random point on rectangle
+    - [x] x1 scalar
+    - [x] x8 SIMD
+
+- [x] `vec3d_random_on_capsule(a, b, radius, u)` — Uniform random point on capsule surface
+    - [x] x1 scalar
+    - [x] x8 SIMD
+
+## Additional random sampling
+
+- [x] `vec3d_random_in_cylinder(center, axis, radius, height, u)` — Uniform random point inside cylinder
+    - [x] x1 scalar
+    - [x] x8 SIMD
+
+- [x] `vec3d_random_on_cylinder(center, axis, radius, height, u)` — Uniform random point on cylinder surface
+    - [x] x1 scalar
+    - [x] x8 SIMD
+
+- [ ] `vec3d_random_on_triangle_edge(a, b, c, u)` — Uniform random point along triangle edges
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `aabb_contains_point(aabb, point)`
+- [x] Write unit tests
+
+## Importance sampling
+
+- [ ] `vec3d_random_phong_lobe(reflection, exponent, u)` — Phong-weighted direction sampling
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `triangle_normal(triangle)` — Calculate triangle normal
+- [ ] `vec3d_random_ggx(normal, roughness, u)` — GGX microfacet normal sampling
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `triangle_area(triangle)` — Calculate triangle area
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
-- [ ] `closest_point_triangle(triangle, point)` — Closest point on triangle
+- [ ] `vec3d_random_visible_ggx(normal, view, roughness, u)` — Visible GGX normal sampling
     - [ ] x1 scalar
     - [ ] x8 SIMD
 - [ ] Write unit tests

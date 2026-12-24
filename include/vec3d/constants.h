@@ -4,7 +4,8 @@
 
 #define PI2 6.2831854f
 #define PI  3.1415927f
+#define HALF_PI  (0.5f * PI)
 
 #define DEG_TO_RAD (3.1415927f / 180.0f)
-
+#define SEED 67
 #define E   2.7182817f
