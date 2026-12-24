@@ -1,4 +1,4 @@
-#include <ray/arithmetic.h>
+#include <ray3d/arithmetic.h>
 #include <vec3d/vec3d.h>
 
 ray3d ray3d_reflect_norm(ray3d ray, vec3d normal) {

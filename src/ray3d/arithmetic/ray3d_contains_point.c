@@ -1,8 +1,8 @@
-#include <ray/arithmetic.h>
+#include <ray3d/arithmetic.h>
 #include <vec3d/vec3d.h>
 #include <stdbool.h>
 #include <immintrin.h>
-#include <ray/constants.h>
+#include <ray3d/constants.h>
 
 bool ray3d_contains_point(ray3d ray, vec3d point) {
     return ray3d_dist_sq(ray, point) <= EPSILON * EPSILON;

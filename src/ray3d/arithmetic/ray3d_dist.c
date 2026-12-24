@@ -1,4 +1,4 @@
-#include <ray/arithmetic.h>
+#include <ray3d/arithmetic.h>
 
 #include <immintrin.h>
 #include <vec3d/vec3d.h>

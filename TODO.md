@@ -128,7 +128,7 @@
 - [x] `ray_contains_point(r)` — Check whether ray contains point finite components and nonzero direction
     - [x] x1 scalar
     - [x] x8 SIMD
-- [ ] Write unit tests
+- [x] Write unit tests
 
 ## Rotations and basis
 

@@ -3,8 +3,8 @@
 #include <stdbool.h>
 #include <stdio.h>
 
-#include <ray/arithmetic.h>
-#include <ray/constants.h>
+#include <ray3d/arithmetic.h>
+#include <ray3d/constants.h>
 #include <vec3d/comp.h>
 
 /* Scalar and SIMD differential testing. */
