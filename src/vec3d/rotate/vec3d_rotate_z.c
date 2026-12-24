@@ -1,20 +1,22 @@
+#include <vec3d/rotate.h> 
+
 #include <immintrin.h>
 #include <vec3d/arithmetic.h> 
 #include <math.h>
 
-vec3d vec3d_rotate_y(vec3d v, float angle)
+vec3d vec3d_rotate_z(vec3d v, float angle)
 {
     const float c = cosf(angle);
     const float s = sinf(angle);
 
     return (vec3d) {
-        .x = v.x * c + v.z * s,
-        .y = v.y,
-        .z = -v.x * s + v.z * c
+        .x = v.x * c - v.y * s,
+        .y = v.x * s + v.y * c,
+        .z = v.z
     };
 }
 
-void vec3dx8_rotate_y(
+void vec3dx8_rotate_z(
     const vec3dx8 *restrict v,
     const float angle,
     vec3dx8 *restrict r
@@ -26,17 +28,17 @@ void vec3dx8_rotate_y(
     const __m256 y = _mm256_loadu_ps(v->y);
     const __m256 z = _mm256_loadu_ps(v->z);
 
-    const __m256 rx = _mm256_add_ps(
+    const __m256 rx = _mm256_sub_ps(
         _mm256_mul_ps(x, c),
-        _mm256_mul_ps(z, s)
+        _mm256_mul_ps(y, s)
     );
 
-    const __m256 ry = y;
-
-    const __m256 rz = _mm256_add_ps(
-        _mm256_mul_ps(_mm256_sub_ps(_mm256_setzero_ps(), x), s),
-        _mm256_mul_ps(z, c)
+    const __m256 ry = _mm256_add_ps(
+        _mm256_mul_ps(x, s),
+        _mm256_mul_ps(y, c)
     );
+
+    const __m256 rz = z;
 
     _mm256_storeu_ps(r->x, rx);
     _mm256_storeu_ps(r->y, ry);

@@ -32,4 +32,7 @@ VEC3D_EXPORT void vec3dx8_max(const vec3dx8* restrict a, const vec3dx8* restrict
 VEC3D_EXPORT vec3d vec3d_clamp(vec3d v, const float min, const float max);
 VEC3D_EXPORT void vec3dx8_clamp(const vec3dx8* restrict v, const float min, const float max, vec3dx8* restrict r);
 
+VEC3D_EXPORT float vec3d_angle(vec3d a, vec3d b);
+VEC3D_EXPORT void vec3dx8_angle(const vec3dx8* restrict a, const vec3dx8* restrict b, float* restrict r);
+
 #endif

@@ -143,8 +143,8 @@
     - [x] x1 scalar
     - [x] x8 SIMD
 - [x] `vec3d_rotate_axis(v, axis, angle)` — Rotate around arbitrary axis (Rodrigues' rotation formula)
-    - [ ] x1 scalar
-    - [ ] x8 SIMD
+    - [x] x1 scalar
+    - [x] x8 SIMD
 
 ### Coordinate transformations
 - [ ] `vec3d_to_local(v, basis)` — Transform world vector into local coordinates
@@ -169,16 +169,16 @@
 - [ ] `vec3d_rotate_towards(a, b, max_angle)` — Rotate vector toward another by a maximum angle
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `vec3d_angle(a, b)` — Angle between two vectors
+- [x] `vec3d_angle(a, b)` — Angle between two vectors
     - [ ] x1 scalar
     - [ ] x8 SIMD
-- [ ] `vec3d_signed_angle(a, b, axis)` — Signed angle around an axis
+- [x] `vec3d_signed_angle(a, b, axis)` — Signed angle around an axis
     - [ ] x1 scalar
     - [ ] x8 SIMD
 
 - [ ] Write unit tests
 
-## Random sampling
+## Random sampling (generation)
 
 -   [ ] `vec3d_random()` --- Random vector
     -   [ ] x1 scalar

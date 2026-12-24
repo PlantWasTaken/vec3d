@@ -1,7 +1,7 @@
 #include <math.h>
 #include <immintrin.h>
 
-#include <vec3d/rotation.h>
+#include <vec3d/rotate.h> 
 #include <vec3d/vector.h>
 
 vec3d vec3d_rotate_axis(vec3d v, vec3d axis, float angle)
@@ -30,6 +30,7 @@ void vec3dx8_rotate_axis(
 ) {
     const __m256 c = _mm256_set1_ps(cosf(angle));
     const __m256 s = _mm256_set1_ps(sinf(angle));
+    const __m256 ones = _mm256_set1_ps(1.0f);
     const __m256 t = _mm256_sub_ps(_mm256_set1_ps(1.0f), c);
 
     const __m256 vx = _mm256_loadu_ps(v->x);
@@ -49,7 +50,8 @@ void vec3dx8_rotate_axis(
         _mm256_mul_ps(az, az)
     );
 
-    const __m256 inv_len = _mm256_rsqrt_ps(len_sq);
+    //const __m256 inv_len = _mm256_rsqrt_ps(len_sq);
+    const __m256 inv_len = _mm256_div_ps(ones, _mm256_sqrt_ps(len_sq));
 
     ax = _mm256_mul_ps(ax, inv_len);
     ay = _mm256_mul_ps(ay, inv_len);

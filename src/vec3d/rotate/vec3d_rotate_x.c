@@ -1,3 +1,5 @@
+#include <vec3d/rotate.h> 
+
 #include <immintrin.h>
 #include <vec3d/arithmetic.h> 
 #include <math.h>

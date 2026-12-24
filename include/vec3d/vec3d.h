@@ -4,8 +4,7 @@
 
 #include <vec3d/arithmetic.h>
 #include <vec3d/vector.h>
-#include <vec3d/rotation.h>
-
+#include <vec3d/rotate.h>
 
 
 #endif

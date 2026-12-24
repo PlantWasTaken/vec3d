@@ -1,6 +1,7 @@
 
 #include <math.h>
 #include <vec3d/arithmetic.h>
+#include <vec3d/constants.h>
 #include <vec3d/comp.h>
 #include <stdio.h>
 
@@ -300,6 +301,157 @@ static void test_clamp(void)
     check_vec3dx8(&r, &expected);
 }
 
+static void test_angle(void)
+{
+    const float tolerance = 0.001f;
+
+    /* Scalar tests */
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 0.0f, 0.0f},
+            (vec3d){1.0f, 0.0f, 0.0f}
+        ),
+        0.0f
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 0.0f, 0.0f},
+            (vec3d){-1.0f, 0.0f, 0.0f}
+        ),
+        PI
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 0.0f, 0.0f},
+            (vec3d){0.0f, 1.0f, 0.0f}
+        ),
+        PI * 0.5f
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 0.0f, 0.0f},
+            (vec3d){1.0f, 1.0f, 0.0f}
+        ),
+        45.0f * DEG_TO_RAD
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 0.0f, 0.0f},
+            (vec3d){1.0f, 1.7320508f, 0.0f}
+        ),
+        60.0f * DEG_TO_RAD
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 0.0f, 0.0f},
+            (vec3d){-0.5f, 0.8660254f, 0.0f}
+        ),
+        120.0f * DEG_TO_RAD
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){5.0f, 0.0f, 0.0f},
+            (vec3d){0.0f, 10.0f, 0.0f}
+        ),
+        PI * 0.5f
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){1.0f, 2.0f, 3.0f},
+            (vec3d){4.0f, 5.0f, 6.0f}
+        ),
+        acosf(32.0f / (sqrtf(14.0f) * sqrtf(77.0f)))
+    );
+
+    /* Zero-length inputs */
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){0.0f, 0.0f, 0.0f},
+            (vec3d){1.0f, 0.0f, 0.0f}
+        ),
+        0.0f
+    );
+
+    assert_near(
+        vec3d_angle(
+            (vec3d){0.0f, 0.0f, 0.0f},
+            (vec3d){0.0f, 0.0f, 0.0f}
+        ),
+        0.0f
+    );
+
+    /* Symmetry */
+
+    const vec3d sa = {2.0f, 3.0f, 4.0f};
+    const vec3d sb = {-1.0f, 5.0f, 2.0f};
+
+    assert_near(
+        vec3d_angle(sa, sb),
+        vec3d_angle(sb, sa)
+    );
+
+    /* SIMD tests */
+
+    const vec3dx8 a = {
+        {1, 1, 1, 1, 5, 0, 1, 1},
+        {0, 0, 0, 0, 0, 0, 1, 2},
+        {0, 0, 0, 0, 0, 0, 0, 3}
+    };
+
+    const vec3dx8 b = {
+        {1, -1, 0, 1, 0, 1, 4, -1},
+        {0, 0, 1, 1, 10, 0, 5, 5},
+        {0, 0, 0, 0, 0, 0, 6, 2}
+    };
+
+    const float expected[8] = {
+        0.0f,
+        PI,
+        PI * 0.5f,
+        45.0f * DEG_TO_RAD,
+        PI * 0.5f,
+        0.0f,
+        acosf(30.0f / (sqrtf(2.0f) * sqrtf(77.0f))),
+        acosf(21.0f / (sqrtf(14.0f) * sqrtf(30.0f)))
+    };
+
+    float result[8];
+
+    vec3dx8_angle(&a, &b, result);
+
+    for (int i = 0; i < 8; ++i) {
+        if (fabsf(result[i] - expected[i]) > tolerance) {
+            printf(
+                "SIMD angle lane %d failed: expected %f, got %f\n",
+                i,
+                (double)expected[i],
+                (double)result[i]
+            );
+            assert_near(result[i], expected[i]);
+        }
+    }
+
+    /* SIMD versus scalar differential test */
+
+    for (int i = 0; i < 8; ++i) {
+        const vec3d va = {a.x[i], a.y[i], a.z[i]};
+        const vec3d vb = {b.x[i], b.y[i], b.z[i]};
+
+        const float scalar = vec3d_angle(va, vb);
+
+        assert_near(result[i], scalar);
+    }
+}
+
 void test_arithmetic(void);
 
 void test_arithmetic(void)
@@ -333,4 +485,7 @@ void test_arithmetic(void)
 
     puts("Testing clamp");
     test_clamp();
+
+    puts("Testing angle ");
+    test_angle();
 }
