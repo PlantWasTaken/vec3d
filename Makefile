@@ -16,15 +16,18 @@ RAY_SRC = $(wildcard src/ray3d/*.c) \
           $(wildcard src/ray3d/*/*.c) \
           $(wildcard src/ray3d/*/*/*.c)
 
+GEOMETRY3D_SRC = $(wildcard src/geometry3d/*.c) \
+                 $(wildcard src/geometry3d/*/*.c) \
+                 $(wildcard src/geometry3d/*/*/*.c)
+
 TEST_SRC = $(wildcard tests/*.c) \
            $(wildcard tests/*/*.c) \
            $(wildcard tests/*/*/*.c)
 
-VEC3D_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(VEC3D_SRC))
-M256_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(M256_SRC))
-RAY_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(RAY_SRC))
-TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))
+ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC)
 
+ALL_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(ALL_SRC))
+TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))
 MAIN_OBJ = $(OBJ_DIR)/main.o
 
 CFLAGS = -std=c11
@@ -38,59 +41,27 @@ CFLAGS += -O2 -mavx2
 
 .PHONY: all test clean
 
-all: $(BUILD_DIR)/vec3d.dll \
-     $(BUILD_DIR)/ray3d.dll \
-     $(BUILD_DIR)/main.exe
+all: $(BUILD_DIR)/main.exe
 
-# Compile vec3d sources
-
-$(OBJ_DIR)/vec3d/%.o: src/vec3d/%.c
+$(OBJ_DIR)/%.o: src/%.c
 	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -DVEC3D_BUILD $(INCLUDES) -c $< -o $@
-
-# Compile M256 internal sources as part of vec3d
-
-$(OBJ_DIR)/m256/%.o: src/m256/%.c
-	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -DVEC3D_BUILD $(INCLUDES) -c $< -o $@
-
-# Compile ray3d sources
-
-$(OBJ_DIR)/ray3d/%.o: src/ray3d/%.c
-	mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -DRAY_BUILD $(INCLUDES) -c $< -o $@
-
-# Compile tests
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
 $(OBJ_DIR)/tests/%.o: tests/%.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-# Compile main
-
 $(MAIN_OBJ): src/main.c
 	mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
 
-# vec3d DLL (includes M256)
+$(BUILD_DIR)/main.exe: $(ALL_OBJ) $(MAIN_OBJ)
+	mkdir -p $(dir $@)
+	$(CC) $^ -o $@ -lm
 
-$(BUILD_DIR)/vec3d.dll: $(VEC3D_OBJ) $(M256_OBJ)
-	$(CC) -shared $^ -o $@
-
-# ray3d DLL (depends on vec3d)
-
-$(BUILD_DIR)/ray3d.dll: $(RAY_OBJ) $(BUILD_DIR)/vec3d.dll
-	$(CC) -shared $(RAY_OBJ) -L$(BUILD_DIR) -lvec3d -o $@
-
-# Main executable
-
-$(BUILD_DIR)/main.exe: $(MAIN_OBJ) $(BUILD_DIR)/ray3d.dll $(BUILD_DIR)/vec3d.dll
-	$(CC) $(MAIN_OBJ) -L$(BUILD_DIR) -lray3d -lvec3d -o $@
-
-# Test executable
-
-$(BUILD_DIR)/raytracer_test_all.exe: $(TEST_OBJ) $(BUILD_DIR)/ray3d.dll $(BUILD_DIR)/vec3d.dll
-	$(CC) $(TEST_OBJ) -L$(BUILD_DIR) -lray3d -lvec3d -o $@
+$(BUILD_DIR)/raytracer_test_all.exe: $(ALL_OBJ) $(TEST_OBJ)
+	mkdir -p $(dir $@)
+	$(CC) $^ -o $@ -lm
 
 test: $(BUILD_DIR)/raytracer_test_all.exe
 	./$(BUILD_DIR)/raytracer_test_all.exe
