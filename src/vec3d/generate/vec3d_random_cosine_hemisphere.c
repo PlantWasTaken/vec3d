@@ -1,6 +1,6 @@
 #include <vec3d/generate.h>
 #include <vec3d/vector.h>
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 
 #include <m256/m256.h>
 #include <immintrin.h>
@@ -19,7 +19,7 @@ vec3d vec3d_random_cosine_hemisphere(vec3d n, vec3d u)
         ? (vec3d){0.0f, 0.0f, 1.0f}
         : (vec3d){1.0f, 0.0f, 0.0f};
 
-    const vec3d tangent = vec3d_norm(vec3d_cross(helper, n));
+    const vec3d tangent = vec3d_normalize(vec3d_cross(helper, n));
     const vec3d bitangent = vec3d_cross(n, tangent);
 
     return (vec3d){
@@ -74,7 +74,7 @@ void vec3dx8_random_cosine_hemisphere(
 
     vec3dx8 tangent;
     vec3dx8_cross(&helper, n, &tangent);
-    vec3dx8_norm(&tangent, &tangent);
+    vec3dx8_normalize(&tangent, &tangent);
 
     vec3dx8 bitangent;
     vec3dx8_cross(n, &tangent, &bitangent);

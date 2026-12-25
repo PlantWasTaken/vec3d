@@ -20,7 +20,7 @@ float ray3d_dist_sq(ray3d ray, vec3d point)
     vec3d diff = vec3d_sub(point, closest);
 
     // t = (P - O) dot D / D dot D
-    return vec3d_len_sq(diff);
+    return vec3d_length_sq(diff);
 }
 
 void ray3dx8_dist_sq(

@@ -1,6 +1,6 @@
 #include <vec3d/generate.h>
 #include <math.h>
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 
 #include <vec3d/vector.h>
 

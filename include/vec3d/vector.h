@@ -16,14 +16,14 @@ vec3d vec3d_cross(vec3d a, vec3d b);
 void vec3dx8_cross(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
 
 //component wise sum square, x,y,z -> xx+yy+zz
-float vec3d_len_sq(vec3d v);
-void vec3dx8_len_sq(const vec3dx8* restrict v, float* restrict r); 
+float vec3d_length_sq(vec3d v);
+void vec3dx8_length_sq(const vec3dx8* restrict v, float* restrict r); 
 
-float vec3d_len(vec3d v);
-void vec3dx8_len(const vec3dx8* restrict v, float* restrict r); 
+float vec3d_length(vec3d v);
+void vec3dx8_length(const vec3dx8* restrict v, float* restrict r); 
 
-vec3d vec3d_norm(vec3d v);
-void vec3dx8_norm(const vec3dx8* restrict v, vec3dx8* restrict r); 
+vec3d vec3d_normalize(vec3d v);
+void vec3dx8_normalize(const vec3dx8* restrict v, vec3dx8* restrict r); 
 
 float vec3d_dist_sq(vec3d a, vec3d b);
 void vec3dx8_dist_sq(const vec3dx8* restrict a, const vec3dx8* restrict b, float* restrict r); 

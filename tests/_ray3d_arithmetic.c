@@ -4,7 +4,7 @@
 #include <stdio.h>
 
 #include <ray3d/arithmetic.h>
-#include <ray3d/constants.h>
+#include <rt2constants.h>
 #include <vec3d/comp.h>
 
 /* Scalar and SIMD differential testing. */

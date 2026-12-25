@@ -19,5 +19,5 @@ void vec3dx8_dist_sq(
     vec3dx8 diff;
 
     vec3dx8_sub(a, b, &diff);
-    vec3dx8_len_sq(&diff, r);
+    vec3dx8_length_sq(&diff, r);
 }

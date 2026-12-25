@@ -4,17 +4,17 @@
 #include <vec3d/types.h>
 #include <math.h>
 
-float vec3d_len(vec3d v) {
-    float len = vec3d_len_sq(v);
+float vec3d_length(vec3d v) {
+    float len = vec3d_length_sq(v);
     return sqrtf(len);
 
 }
 
-void vec3dx8_len(
+void vec3dx8_length(
     const vec3dx8* restrict v, 
     float* restrict r
 ) {
-    vec3dx8_len_sq(v, r);
+    vec3dx8_length_sq(v, r);
 
     __m256 len = _mm256_loadu_ps(r);
     len = _mm256_sqrt_ps(len);

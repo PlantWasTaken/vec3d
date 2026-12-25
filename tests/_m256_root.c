@@ -5,7 +5,7 @@
 
 #include <m256/root.h>
 
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 #include <vec3d/comp.h>
 
 static void test_cbrtf_zero(void)

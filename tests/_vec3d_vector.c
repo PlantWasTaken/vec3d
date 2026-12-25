@@ -105,7 +105,7 @@ static void test_cross(void)
 static void test_len_sq(void)
 {
     const vec3d v = {2.0f, -4.0f, 6.0f};
-    assert_near(vec3d_len_sq(v), 56.0f);
+    assert_near(vec3d_length_sq(v), 56.0f);
 
     const vec3dx8 av = {
         {1, 2, 3, 4, 5, 6, 7, 8},
@@ -123,7 +123,7 @@ static void test_len_sq(void)
             av.z[i] * av.z[i];
     }
 
-    vec3dx8_len_sq(&av, r);
+    vec3dx8_length_sq(&av, r);
 
     for (int i = 0; i < 8; ++i) {
         assert_near(r[i], expected[i]);
@@ -133,7 +133,7 @@ static void test_len_sq(void)
 static void test_len(void)
 {
     const vec3d v = {3.0f, 4.0f, 0.0f};
-    assert_near(vec3d_len(v), 5.0f);
+    assert_near(vec3d_length(v), 5.0f);
 
     const vec3dx8 av = {
         {3, 5, 8, 0, 1, 2, 6, 9},
@@ -146,10 +146,10 @@ static void test_len(void)
 
     for (int i = 0; i < 8; ++i) {
         vec3d v_lane = {av.x[i], av.y[i], av.z[i]};
-        expected[i] = vec3d_len(v_lane);
+        expected[i] = vec3d_length(v_lane);
     }
 
-    vec3dx8_len(&av, r);
+    vec3dx8_length(&av, r);
 
     for (int i = 0; i < 8; ++i) {
         assert_near(r[i], expected[i]);
@@ -160,7 +160,7 @@ static void test_norm(void)
 {
     const vec3d v = {3.0f, 4.0f, 0.0f};
 
-    check_vec3d(vec3d_norm(v), (vec3d){0.6f, 0.8f, 0.0f});
+    check_vec3d(vec3d_normalize(v), (vec3d){0.6f, 0.8f, 0.0f});
 
     const vec3dx8 av = {
         {3, 5, 8, 1, 0, 2, 6, 9},
@@ -173,14 +173,14 @@ static void test_norm(void)
 
     for (int i = 0; i < 8; ++i) {
         vec3d v_lane = {av.x[i], av.y[i], av.z[i]};
-        vec3d e = vec3d_norm(v_lane);
+        vec3d e = vec3d_normalize(v_lane);
 
         expected.x[i] = e.x;
         expected.y[i] = e.y;
         expected.z[i] = e.z;
     }
 
-    vec3dx8_norm(&av, &r);
+    vec3dx8_normalize(&av, &r);
     check_vec3dx8(&r, &expected);
 }
 

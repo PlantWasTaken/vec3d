@@ -4,7 +4,7 @@
 
 #include <vec3d/rotate.h> 
 #include <vec3d/comp.h>
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 
 static void test_rotate_x(void)
 {

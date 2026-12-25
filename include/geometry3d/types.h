@@ -23,4 +23,14 @@ typedef struct {
     vec3dx8 normal;
 } plane3dx8;
 
+typedef struct {
+    vec3d center;
+    float radius;
+} sphere3d;
+
+typedef struct {
+    vec3dx8 center;
+    float radius[8];
+} sphere3dx8;
+
 #endif

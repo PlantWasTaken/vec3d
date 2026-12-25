@@ -2,7 +2,7 @@
 #include <vec3d/vec3d.h>
 #include <stdbool.h>
 #include <immintrin.h>
-#include <ray3d/constants.h>
+#include <rt2constants.h>
 
 bool ray3d_contains_point(ray3d ray, vec3d point) {
     return ray3d_dist_sq(ray, point) <= EPSILON * EPSILON;

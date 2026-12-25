@@ -2,12 +2,12 @@
 #include <math.h>
 #include <vec3d/arithmetic.h>
 #include <vec3d/vector.h>
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 
 float vec3d_angle(vec3d a, vec3d b)
 {
-    const float len_a = vec3d_len(a);
-    const float len_b = vec3d_len(b);
+    const float len_a = vec3d_length(a);
+    const float len_b = vec3d_length(b);
 
     const float denominator = len_a * len_b;
     const float valid = (float)(denominator > 0.0f);

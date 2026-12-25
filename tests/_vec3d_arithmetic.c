@@ -1,7 +1,7 @@
 
 #include <math.h>
 #include <vec3d/arithmetic.h>
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 #include <vec3d/comp.h>
 #include <stdio.h>
 

@@ -5,11 +5,11 @@
 
 #include <vec3d/arithmetic.h>
 
-float vec3d_len_sq(vec3d v) {
+float vec3d_length_sq(vec3d v) {
     return vec3d_sum(vec3d_mul(v ,v));
 }
 
-void vec3dx8_len_sq(
+void vec3dx8_length_sq(
     const vec3dx8* restrict v, 
     float* restrict r)
 {

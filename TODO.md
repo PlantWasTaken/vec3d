@@ -55,7 +55,7 @@
 -   [x] `vec3d_length(v)` --- Magnitude
     -   [x] x1 scalar
     -   [x] x8 SIMD
--   [x] `vec3d_norm(v)` --- Normalize vector
+-   [x] `vec3d_normalize(v)` --- Normalize vector
     -   [x] x1 scalar
     -   [x] x8 SIMD
 -   [x] `vec3d_dist_sq(a, b)` --- Squared distance

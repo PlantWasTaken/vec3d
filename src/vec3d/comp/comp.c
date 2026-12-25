@@ -1,5 +1,5 @@
 #include <vec3d/comp.h>
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 #include <vec3d/types.h>
 
 #include <assert.h>

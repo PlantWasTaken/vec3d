@@ -4,8 +4,8 @@
 #include <vec3d/types.h>
 #include <vec3d/arithmetic.h>
 
-vec3d vec3d_norm(vec3d v) {
-    float len = vec3d_len(v);
+vec3d vec3d_normalize(vec3d v) {
+    float len = vec3d_length(v);
 
     float s = (len == 0.0f);
     len = 1*s + len;
@@ -14,11 +14,11 @@ vec3d vec3d_norm(vec3d v) {
     return vec3d_scale(v, rcp_len);
 }
 
-void vec3dx8_norm(const vec3dx8* restrict v, vec3dx8* restrict r)
+void vec3dx8_normalize(const vec3dx8* restrict v, vec3dx8* restrict r)
 {
     float lengths[8];
 
-    vec3dx8_len(v, lengths);
+    vec3dx8_length(v, lengths);
 
     __m256 len = _mm256_loadu_ps(lengths);
     __m256 inv_len = _mm256_div_ps(_mm256_set1_ps(1.0f), len);

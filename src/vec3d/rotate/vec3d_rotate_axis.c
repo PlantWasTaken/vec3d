@@ -10,7 +10,7 @@ vec3d vec3d_rotate_axis(vec3d v, vec3d axis, float angle)
     const float s = sinf(angle);
     const float t = 1.0f - c;
 
-    axis = vec3d_norm(axis);
+    axis = vec3d_normalize(axis);
 
     const float dot = vec3d_dot(axis, v);
     const vec3d cross = vec3d_cross(axis, v);

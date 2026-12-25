@@ -6,7 +6,7 @@
 
 #include <m256/trig.h>
 
-#include <vec3d/constants.h>
+#include <rt2constants.h>
 #include <vec3d/comp.h>
 
 static void test_sinf_approx(void)
