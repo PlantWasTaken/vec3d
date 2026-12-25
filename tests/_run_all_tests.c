@@ -9,6 +9,8 @@ void test_m256_trig(void);
 void test_generate(void);
 void test_geometry3d_sphere(void);
 void test_geometry3d_plane(void);
+void test_camera3d_camera(void);
+void test_camera3d_generate_rays(void);
 
 int main(void)
 {
@@ -21,6 +23,8 @@ int main(void)
     test_generate();
     test_geometry3d_sphere();
     test_geometry3d_plane();
+    test_camera3d_camera();
+    test_camera3d_generate_rays();
 
     printf("All tests complete!\n");
     return 0;

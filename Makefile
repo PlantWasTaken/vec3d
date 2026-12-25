@@ -20,11 +20,15 @@ GEOMETRY3D_SRC = $(wildcard src/geometry3d/*.c) \
                  $(wildcard src/geometry3d/*/*.c) \
                  $(wildcard src/geometry3d/*/*/*.c)
 
+CAMERA3D_SRC = $(wildcard src/camera3d/*.c) \
+               $(wildcard src/camera3d/*/*.c) \
+               $(wildcard src/camera3d/*/*/*.c)
+
 TEST_SRC = $(wildcard tests/*.c) \
            $(wildcard tests/*/*.c) \
            $(wildcard tests/*/*/*.c)
 
-ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC)
+ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC) $(CAMERA3D_SRC)
 
 ALL_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(ALL_SRC))
 TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))

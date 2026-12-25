@@ -1,0 +1,713 @@
+
+================================================================================
+HEADER: include/geometry3d/geometry3d.h
+================================================================================
+
+#ifndef GEOMETRY3D_H
+#define GEOMETRY3D_H
+
+#include <geometry3d/plane.h>
+
+#endif
+================================================================================
+HEADER: include/geometry3d/intersect/intersect3d.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_H
+#define GEOMETRY3D_INTERSECT_H
+
+#include <geometry3d/intersect/plane.h>
+
+#endif
+================================================================================
+HEADER: include/geometry3d/intersect/plane.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_PLANE_H
+#define GEOMETRY3D_INTERSECT_PLANE_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+// Ray-plane intersection
+
+int plane3d_intersect_ray(plane3d plane, ray3d ray, float *t);
+
+void plane3dx8_intersect_ray(
+    const plane3dx8 *restrict plane,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+================================================================================
+HEADER: include/geometry3d/intersect/sphere.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_SSPHERE_H
+#define GEOMETRY3D_INTERSECT_SSPHERE_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+// Ray-sphere intersection
+
+int sphere3d_intersect_ray(sphere3d sphere, ray3d ray, float *t);
+
+void sphere3dx8_intersect_ray(
+    const sphere3dx8 *restrict sphere,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+================================================================================
+HEADER: include/geometry3d/plane.h
+================================================================================
+
+#ifndef PLANE_H
+#define PLANE_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+/* Construction */
+
+plane3d plane3d_from_point_normal(vec3d point, vec3d normal);
+void plane3dx8_from_point_normal(
+    const vec3dx8 *restrict point,
+    const vec3dx8 *restrict normal,
+    plane3dx8 *restrict r
+);
+
+plane3d plane3d_from_points(vec3d a, vec3d b, vec3d c);
+void plane3dx8_from_points(
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const vec3dx8 *restrict c,
+    plane3dx8 *restrict r
+);
+
+/* Geometry */
+
+plane3d plane3d_normalize(plane3d plane);
+void plane3dx8_normalize(
+    const plane3dx8 *restrict plane,
+    plane3dx8 *restrict r
+);
+
+plane3d plane3d_flip(plane3d plane);
+void plane3dx8_flip(
+    const plane3dx8 *restrict plane,
+    plane3dx8 *restrict r
+);
+
+float plane3d_signed_distance(plane3d plane, vec3d point);
+void plane3dx8_signed_distance(
+    const plane3dx8 *restrict plane,
+    const vec3dx8 *restrict point,
+    float r[8]
+);
+
+vec3d plane3d_project_point(plane3d plane, vec3d point);
+void plane3dx8_project_point(
+    const plane3dx8 *restrict plane,
+    const vec3dx8 *restrict point,
+    vec3dx8 *restrict r
+);
+
+int plane3d_contains_point(plane3d plane, vec3d point);
+void plane3dx8_contains_point(
+    const plane3dx8 *restrict plane,
+    const vec3dx8 *restrict point,
+    int r[8]
+);
+
+#endif
+================================================================================
+HEADER: include/geometry3d/sphere.h
+================================================================================
+
+#ifndef SPHERE_H
+#define SPHERE_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+/* Construction */
+
+sphere3d sphere3d_from_center_radius(vec3d center, float radius);
+void sphere3dx8_from_center_radius(
+    const vec3dx8 *restrict center,
+    const float radius[8],
+    sphere3dx8 *restrict r
+);
+
+/* Geometry */
+
+float sphere3d_area(sphere3d sphere);
+void sphere3dx8_area(const sphere3dx8 *restrict sphere, float r[8]);
+
+float sphere3d_volume(sphere3d sphere);
+void sphere3dx8_volume(const sphere3dx8 *restrict sphere, float r[8]);
+
+float sphere3d_surface_distance(sphere3d sphere, vec3d point);
+void sphere3dx8_surface_distance(
+    const sphere3dx8 *restrict sphere,
+    const vec3dx8 *restrict point,
+    float r[8]
+);
+
+vec3d sphere3d_closest_point(sphere3d sphere, vec3d point);
+void sphere3dx8_closest_point(
+    const sphere3dx8 *restrict sphere,
+    const vec3dx8 *restrict point,
+    vec3dx8 *restrict r
+);
+
+int sphere3d_contains_point(sphere3d sphere, vec3d point);
+void sphere3dx8_contains_point(
+    const sphere3dx8 *restrict sphere,
+    const vec3dx8 *restrict point,
+    int r[8]
+);
+
+int sphere3d_contains_sphere(sphere3d a, sphere3d b);
+void sphere3dx8_contains_sphere(
+    const sphere3dx8 *restrict a,
+    const sphere3dx8 *restrict b,
+    int r[8]
+);
+
+
+
+#endif
+================================================================================
+HEADER: include/geometry3d/types.h
+================================================================================
+
+#ifndef GEOMETRY3D_TYPES_H
+#define GEOMETRY3D_TYPES_H
+
+#include <vec3d/types.h>
+
+typedef struct {
+    vec3d min;
+    vec3d max;
+} aabb3d;
+
+typedef struct {
+    vec3dx8 min;
+    vec3dx8 max;
+} aabb3dx8;
+
+typedef struct {
+    vec3d point;
+    vec3d normal;
+} plane3d;
+
+typedef struct {
+    vec3dx8 point;
+    vec3dx8 normal;
+} plane3dx8;
+
+typedef struct {
+    vec3d center;
+    float radius;
+} sphere3d;
+
+typedef struct {
+    vec3dx8 center;
+    float radius[8];
+} sphere3dx8;
+
+#endif
+================================================================================
+HEADER: include/m256/m256.h
+================================================================================
+
+#ifndef M256_H
+#define M256_H
+
+#include <m256/trig.h>
+#include <m256/root.h>
+
+#endif
+================================================================================
+HEADER: include/m256/root.h
+================================================================================
+
+#ifndef M256_ROOT_H
+#define M256_ROOT_H
+
+#include <immintrin.h>
+
+__m256 rt_mm256_cbrtf_approx(__m256 lane);
+
+
+#endif
+================================================================================
+HEADER: include/m256/trig.h
+================================================================================
+
+#ifndef M256_TRIG_H
+#define M256_TRIG_H
+
+#include <immintrin.h>
+
+__m256 rt_mm256_sinf_approx(__m256 theta);
+__m256 rt_mm256_cosf_approx(__m256 theta);
+
+#endif
+================================================================================
+HEADER: include/ray3d/arithmetic.h
+================================================================================
+
+#ifndef RAY_ARITHMETIC_H
+#define RAY_ARITHMETIC_H
+
+#include <stdint.h>
+#include <stdbool.h>
+
+#include <ray3d/types.h>
+
+vec3d ray3d_at(ray3d ray, float t);
+void ray3dx8_at(const ray3dx8* restrict ray, float t, vec3dx8* restrict ret);
+
+ray3d ray3d_translate(ray3d ray, vec3d offset);
+void ray3dx8_translate(const ray3dx8* restrict ray, const vec3dx8* restrict offset, ray3dx8* restrict ret);
+
+ray3d ray3d_norm(ray3d ray);
+void ray3dx8_norm(const ray3dx8* restrict ray, ray3dx8* restrict ret);
+
+ray3d ray3d_reflect(ray3d ray, vec3d normal);
+void ray3dx8_reflect(const ray3dx8* restrict ray, const vec3dx8* restrict normal, ray3dx8* restrict ret);
+
+ray3d ray3d_reflect_norm(ray3d ray, vec3d normal);
+void ray3dx8_reflect_norm(const ray3dx8* restrict ray, const vec3dx8* restrict normal, ray3dx8* restrict ret);
+
+ray3d ray3d_refract_norm(ray3d ray, vec3d normal, float eta);
+void ray3dx8_refract_norm(const ray3dx8 *restrict ray, const vec3dx8 *restrict normal, float eta, ray3dx8 *restrict ret);
+
+float ray3d_dist_sq(ray3d ray, vec3d point);
+void ray3dx8_dist_sq(const ray3dx8 *restrict ray, const vec3dx8 *restrict point, float* restrict ret);
+
+float ray3d_dist(ray3d ray, vec3d point);
+void ray3dx8_dist(const ray3dx8 *restrict ray, const vec3dx8 *restrict point, float* restrict ret);
+
+//add ray_transform here, in the future
+bool ray3d_is_valid(ray3d ray);
+void ray3dx8_is_valid(const ray3dx8 *restrict ray, uint32_t* restrict ret);
+
+bool ray3d_contains_point(ray3d ray, vec3d point);
+void ray3dx8_contains_point(const ray3dx8 *restrict ray, const vec3dx8 *restrict point, uint32_t* restrict ret);
+
+#endif
+================================================================================
+HEADER: include/ray3d/ray3d.h
+================================================================================
+
+#ifndef RAY3D_H
+#define RAY3D_H
+
+#include <ray3d/arithmetic.h>
+
+#endif
+================================================================================
+HEADER: include/ray3d/types.h
+================================================================================
+
+#ifndef RAY3D_TYPES_H
+#define RAY3D_TYPES_H
+
+#include <vec3d/types.h>
+
+typedef struct {
+    vec3dx8 origin;
+    vec3dx8 direction;
+} ray3dx8;
+
+typedef struct {
+    vec3d origin;
+    vec3d direction;
+} ray3d;
+
+#endif
+================================================================================
+HEADER: include/rt2constants.h
+================================================================================
+
+#include <math.h>
+
+#define EPSILON 1e-6f
+
+#define PI2 6.2831854f
+#define PI  3.1415927f
+#define HALF_PI  (0.5f * PI)
+
+#define DEG_TO_RAD (3.1415927f / 180.0f)
+#define SEED 67
+#define E   2.7182817f
+================================================================================
+HEADER: include/vec3d/arithmetic.h
+================================================================================
+
+#ifndef VEC3D_ARITHMETIC_H
+#define VEC3D_ARITHMETIC_H
+
+#include <vec3d/types.h>
+
+vec3d vec3d_add(vec3d a, vec3d b);
+vec3d vec3d_sub(vec3d a, vec3d b);
+vec3d vec3d_mul(vec3d a, vec3d b);
+vec3d vec3d_div(vec3d a, vec3d b);
+
+void vec3dx8_add(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
+void vec3dx8_sub(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
+void vec3dx8_mul(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
+void vec3dx8_div(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
+
+vec3d vec3d_scale(vec3d v, float s);
+void vec3dx8_scale(const vec3dx8* restrict v, const float s, vec3dx8* restrict r);
+
+vec3d vec3d_neg(vec3d v);
+void vec3dx8_neg(const vec3dx8* restrict v, vec3dx8* restrict r);
+
+vec3d vec3d_abs(vec3d v);
+void vec3dx8_abs(const vec3dx8* restrict v, vec3dx8* restrict r);
+
+vec3d vec3d_min(vec3d a, vec3d b);
+void vec3dx8_min(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
+
+vec3d vec3d_max(vec3d a, vec3d b);
+void vec3dx8_max(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
+
+vec3d vec3d_clamp(vec3d v, const float min, const float max);
+void vec3dx8_clamp(const vec3dx8* restrict v, const float min, const float max, vec3dx8* restrict r);
+
+float vec3d_angle(vec3d a, vec3d b);
+void vec3dx8_angle(const vec3dx8* restrict a, const vec3dx8* restrict b, float* restrict r);
+
+#endif
+================================================================================
+HEADER: include/vec3d/comp.h
+================================================================================
+
+#ifndef VEC3D_COMP_H
+#define VEC3D_COMP_H
+
+#include <vec3d/types.h>
+
+void assert_near(float actual, float expected);
+void check_vec3d(vec3d actual, vec3d expected);
+void check_vec3dx8(const vec3dx8 *actual, const vec3dx8 *expected);
+float clamp(float t);
+
+#endif
+================================================================================
+HEADER: include/vec3d/generate.h
+================================================================================
+
+#ifndef GENERATE_H
+#define GENERATE_H
+
+#include <vec3d/types.h>
+#include <geometry3d/types.h>
+
+vec3d vec3d_random_in_sphere(vec3d u);
+void vec3dx8_random_in_sphere(const vec3dx8* restrict u, vec3dx8* restrict r);
+
+vec3d vec3d_random_on_sphere(vec3d u);
+void vec3dx8_random_on_sphere(const vec3dx8* restrict u, vec3dx8* restrict r);
+
+vec3d vec3d_random_in_hemisphere(vec3d n, vec3d u);
+void vec3dx8_random_in_hemisphere(const vec3dx8 *restrict n, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d vec3d_random_in_disk(vec3d u);
+void vec3dx8_random_in_disk(const vec3dx8 *restrict u, vec3dx8 *restrict r );
+
+vec3d vec3d_random_cosine_hemisphere(vec3d n, vec3d u);
+void vec3dx8_random_cosine_hemisphere(const vec3dx8 *restrict n,const vec3dx8 *restrict u,vec3dx8 *restrict r);
+
+vec3d vec3d_random_in_cone(vec3d axis, float angle, vec3d u);
+void vec3dx8_random_in_cone( const vec3dx8 *restrict axis, float angle, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d vec3d_random_on_cone(
+    vec3d center,
+    vec3d axis,
+    float radius,
+    float height,
+    vec3d u
+);
+
+void vec3dx8_random_on_cone(
+    const vec3dx8 *restrict center,
+    const vec3dx8 *restrict axis,
+    float radius,
+    float height,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+
+vec3d vec3d_random_in_sphere_surface_at( vec3d center, float radius, vec3d u);
+void vec3dx8_random_in_sphere_surface_at( const vec3dx8 *restrict center, float radius, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d vec3d_random_in_disk_surface_at( vec3d center, vec3d normal, float radius, vec3d u);
+void vec3dx8_random_in_disk_surface_at( const vec3dx8 *restrict center, const vec3dx8 *restrict normal, float radius, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d vec3d_random_on_triangle(vec3d a, vec3d b, vec3d c, vec3d u);
+void vec3dx8_random_on_triangle( const vec3dx8 *restrict a, const vec3dx8 *restrict b, const vec3dx8 *restrict c, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d vec3d_random_on_circle(vec3d normal, vec3d u);
+void vec3dx8_random_on_circle( const vec3dx8 *restrict normal, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d vec3d_random_in_rectangle( vec3d center, vec3d u_axis, vec3d v_axis, vec3d u);
+void vec3dx8_random_in_rectangle(const vec3dx8 *restrict center,const vec3dx8 *restrict u_axis,const vec3dx8 *restrict v_axis,const vec3dx8 *restrict u,vec3dx8 *restrict r);
+
+vec3d vec3d_random_on_capsule(vec3d a, vec3d b, float radius, vec3d u);
+void vec3dx8_random_on_capsule(
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    float radius,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+
+vec3d vec3d_random_in_cylinder(
+    vec3d center,
+    vec3d axis,
+    float radius,
+    float height,
+    vec3d u
+);
+
+void vec3dx8_random_in_cylinder(
+    const vec3dx8 *restrict center,
+    const vec3dx8 *restrict axis,
+    float radius,
+    float height,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+
+vec3d vec3d_random_on_cylinder(
+    vec3d center,
+    vec3d axis,
+    float radius,
+    float height,
+    vec3d u
+);
+
+void vec3dx8_random_on_cylinder(
+    const vec3dx8 *restrict center,
+    const vec3dx8 *restrict axis,
+    float radius,
+    float height,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+
+vec3d aabb3d_random_in_aabb(aabb3d box, vec3d u);
+void aabb3dx8_random_in_aabb(
+    const aabb3dx8 *restrict box,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+
+vec3d aabb3d_random_on_aabb(aabb3d box, vec3d u);
+void aabb3dx8_random_on_aabb(
+    const aabb3dx8 *restrict box,
+    const vec3dx8 *restrict u,
+    vec3dx8 *restrict r
+);
+#endif
+================================================================================
+HEADER: include/vec3d/rotate.h
+================================================================================
+
+#ifndef ROTATE_H
+#define ROTATE_H
+
+#include <vec3d/types.h>
+
+vec3d vec3d_rotate_x(vec3d v, float angle);
+
+void vec3dx8_rotate_x(const vec3dx8* restrict v, const float angle, vec3dx8* restrict r);
+vec3d vec3d_rotate_y(vec3d v, float angle);
+
+void vec3dx8_rotate_y(const vec3dx8* restrict v, const float angle, vec3dx8* restrict r);
+vec3d vec3d_rotate_z(vec3d v, float angle);
+
+void vec3dx8_rotate_z(const vec3dx8* restrict v, const float angle, vec3dx8* restrict r);
+
+vec3d vec3d_rotate_axis(vec3d v, vec3d axis, float angle);
+void vec3dx8_rotate_axis(const vec3dx8* restrict v, const vec3dx8* restrict axis, const float angle, vec3dx8* restrict r);
+
+#endif
+================================================================================
+HEADER: include/vec3d/types.h
+================================================================================
+
+#ifndef VEC3D_TYPES_H
+#define VEC3D_TYPES_H
+
+//SIMD
+typedef struct {
+    float x[8];
+    float y[8];
+    float z[8];
+} vec3dx8;
+
+//SCALAR
+typedef struct {
+    float x;
+    float y;
+    float z;
+} vec3d;
+
+#endif
+================================================================================
+HEADER: include/vec3d/vec3d.h
+================================================================================
+
+#ifndef VEC3D_H
+#define VEC3D_H
+
+
+#include <vec3d/arithmetic.h>
+#include <vec3d/vector.h>
+#include <vec3d/rotate.h>
+#include <vec3d/generate.h>
+
+#endif
+================================================================================
+HEADER: include/vec3d/vector.h
+================================================================================
+
+#ifndef VECTOR_H
+#define VECTOR_H
+
+#include <vec3d/types.h>
+
+// vec3d
+// void
+
+float vec3d_sum(vec3d v);
+void vec3dx8_sum(const vec3dx8* restrict v, float* restrict r); 
+
+float vec3d_dot(vec3d a, vec3d b);
+void vec3dx8_dot(const vec3dx8* restrict a, const vec3dx8* restrict b, float* restrict r); 
+
+vec3d vec3d_cross(vec3d a, vec3d b);
+void vec3dx8_cross(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
+
+//component wise sum square, x,y,z -> xx+yy+zz
+float vec3d_length_sq(vec3d v);
+void vec3dx8_length_sq(const vec3dx8* restrict v, float* restrict r); 
+
+float vec3d_length(vec3d v);
+void vec3dx8_length(const vec3dx8* restrict v, float* restrict r); 
+
+vec3d vec3d_normalize(vec3d v);
+void vec3dx8_normalize(const vec3dx8* restrict v, vec3dx8* restrict r); 
+
+float vec3d_dist_sq(vec3d a, vec3d b);
+void vec3dx8_dist_sq(const vec3dx8* restrict a, const vec3dx8* restrict b, float* restrict r); 
+
+float vec3d_dist(vec3d a, vec3d b);
+void vec3dx8_dist(const vec3dx8* restrict a, const vec3dx8* restrict b, float* restrict r); 
+
+//clamped [0, 1] 
+vec3d vec3d_lerp_clamped(vec3d a, vec3d b, float t);
+void vec3dx8_lerp_clamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+vec3d vec3d_lerp_unclamped(vec3d a, vec3d b, float t);
+void vec3dx8_lerp_unclamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+vec3d vec3d_proj(vec3d a, vec3d b);
+void vec3dx8_proj(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
+vec3d vec3d_proj_norm(vec3d a, vec3d b);
+void vec3dx8_proj_norm(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
+   
+vec3d vec3d_reflect(vec3d v, vec3d n);
+void vec3dx8_reflect(const vec3dx8* restrict v, const vec3dx8* restrict n, vec3dx8* restrict r);
+vec3d vec3d_reflect_norm(vec3d v, vec3d n);
+void vec3dx8_reflect_norm(const vec3dx8* restrict v, const vec3dx8* restrict n, vec3dx8* restrict r);
+vec3d vec3d_refract_norm(vec3d incident, vec3d normal, float eta);
+void vec3dx8_refract_norm(const vec3dx8 *restrict incident,const vec3dx8 *restrict normal,float eta,vec3dx8 *restrict r);
+
+#endif
+================================================================================
+FILE: Makefile
+================================================================================
+
+CC = clang
+
+BUILD_DIR = build
+OBJ_DIR = $(BUILD_DIR)/obj
+INCLUDES = -Iinclude
+
+VEC3D_SRC = $(wildcard src/vec3d/*.c) \
+            $(wildcard src/vec3d/*/*.c) \
+            $(wildcard src/vec3d/*/*/*.c)
+
+M256_SRC = $(wildcard src/m256/*.c) \
+           $(wildcard src/m256/*/*.c) \
+           $(wildcard src/m256/*/*/*.c)
+
+RAY_SRC = $(wildcard src/ray3d/*.c) \
+          $(wildcard src/ray3d/*/*.c) \
+          $(wildcard src/ray3d/*/*/*.c)
+
+GEOMETRY3D_SRC = $(wildcard src/geometry3d/*.c) \
+                 $(wildcard src/geometry3d/*/*.c) \
+                 $(wildcard src/geometry3d/*/*/*.c)
+
+TEST_SRC = $(wildcard tests/*.c) \
+           $(wildcard tests/*/*.c) \
+           $(wildcard tests/*/*/*.c)
+
+ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC)
+
+ALL_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(ALL_SRC))
+TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))
+MAIN_OBJ = $(OBJ_DIR)/main.o
+
+CFLAGS = -std=c11
+CFLAGS += -Wall -Wextra -Wpedantic
+CFLAGS += -Wshadow -Wconversion -Wsign-conversion
+CFLAGS += -Wstrict-prototypes -Wmissing-prototypes
+CFLAGS += -Wformat=2 -Wundef -Wcast-align
+CFLAGS += -Wdouble-promotion -Wfloat-equal
+CFLAGS += -Werror
+CFLAGS += -O2 -mavx2
+
+.PHONY: all test clean
+
+all: $(BUILD_DIR)/main.exe
+
+$(OBJ_DIR)/%.o: src/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(OBJ_DIR)/tests/%.o: tests/%.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(MAIN_OBJ): src/main.c
+	mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) $(INCLUDES) -c $< -o $@
+
+$(BUILD_DIR)/main.exe: $(ALL_OBJ) $(MAIN_OBJ)
+	mkdir -p $(dir $@)
+	$(CC) $^ -o $@ -lm
+
+$(BUILD_DIR)/raytracer_test_all.exe: $(ALL_OBJ) $(TEST_OBJ)
+	mkdir -p $(dir $@)
+	$(CC) $^ -o $@ -lm
+
+test: $(BUILD_DIR)/raytracer_test_all.exe
+	./$(BUILD_DIR)/raytracer_test_all.exe
+
+clean:
+	rm -rf $(BUILD_DIR)
