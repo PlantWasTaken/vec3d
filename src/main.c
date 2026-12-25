@@ -10,8 +10,8 @@
 #include <camera3d/camera.h>
 
 int main(void) {
-    const uint32_t width = 800;
-    const uint32_t height = 600;
+    const uint32_t width = 1920;
+    const uint32_t height = 1080;
 
     scene world = scene_create();
 
@@ -106,13 +106,21 @@ int main(void) {
         .b = 0.20f
     };
 
+    const color ambient = {
+    .r = 0.12f,
+    .g = 0.12f,
+    .b = 0.12f
+    };
+
     puts("Rendering...");
 
     renderer3d_render(
         &world,
         &camera,
         &output,
-        background
+        background,
+        ambient,
+        16U
     );
 
     /* Save */

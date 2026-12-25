@@ -9,7 +9,9 @@ void renderer3d_render(
     const scene *restrict scene,
     const camera3d *restrict camera,
     image *restrict output,
-    color background
+    color background,
+    color ambient,
+    uint32_t sample_count
 );
 
 #endif

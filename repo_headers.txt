@@ -38,10 +38,27 @@ ray3d camera3d_generate_ray(
     uint32_t height
 );
 
+ray3d camera3d_generate_ray_sample(
+    const camera3d *camera,
+    float x,
+    float y,
+    uint32_t width,
+    uint32_t height
+);
+
 void camera3d_generate_rays_x8(
     const camera3d *camera,
     const uint32_t *restrict x,
     const uint32_t *restrict y,
+    uint32_t width,
+    uint32_t height,
+    ray3dx8 *restrict output
+);
+
+void camera3d_generate_rays_sample_x8(
+    const camera3d *camera,
+    const float *restrict x,
+    const float *restrict y,
     uint32_t width,
     uint32_t height,
     ray3dx8 *restrict output
@@ -485,6 +502,8 @@ void image_set_pixel(
     color c
 );
 
+int image_write_ppm(const image *im, const char *filename);
+
 #endif
 ================================================================================
 HEADER: include/renderer3d/image/types.h
@@ -515,6 +534,25 @@ typedef struct {
 
 #endif
 ================================================================================
+HEADER: include/renderer3d/light/ambient.h
+================================================================================
+
+#ifndef RENDERER3D_LIGHT_AMBIENT_H
+#define RENDERER3D_LIGHT_AMBIENT_H
+
+#include <renderer3d/material/types.h>
+#include <renderer3d/light/types.h>
+
+color light_ambient(material material, color ambient);
+
+void light_ambient_x8(
+    const material *restrict materials,
+    const colorx8 *restrict ambient,
+    colorx8 *restrict output
+);
+
+#endif
+================================================================================
 HEADER: include/renderer3d/light/diffuse.h
 ================================================================================
 
@@ -523,6 +561,8 @@ HEADER: include/renderer3d/light/diffuse.h
 
 #include <renderer3d/material/types.h>
 #include <renderer3d/light/types.h>
+#include <vec3d/types.h>
+#include <renderer3d/image/types.h>
 
 color light_diffuse(
     material m,
@@ -531,7 +571,7 @@ color light_diffuse(
 );
 
 void light_diffuse_x8(
-    const material *restrict m,
+    const material *restrict materials,
     const directional_lightx8 *restrict light,
     const vec3dx8 *restrict normal,
     colorx8 *restrict output
@@ -547,7 +587,7 @@ HEADER: include/renderer3d/light/light.h
 
 
 #include <renderer3d/light/types.h>
-#include <diffuse.h>
+#include <renderer3d/light/diffuse.h>
 
 
 #endif
@@ -604,6 +644,49 @@ HEADER: include/renderer3d/material/types.h
 typedef struct {
     color albedo;
 } material;
+
+#endif
+================================================================================
+HEADER: include/renderer3d/render/render.h
+================================================================================
+
+#ifndef RENDERER3D_RENDER_H
+#define RENDERER3D_RENDER_H
+
+#include <renderer3d/image/types.h>
+#include <renderer3d/scene/types.h>
+#include <camera3d/types.h>
+
+void renderer3d_render(
+    const scene *restrict scene,
+    const camera3d *restrict camera,
+    image *restrict output,
+    color background,
+    color ambient,
+    uint32_t sample_count
+);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/sampling/antialiasing.h
+================================================================================
+
+#ifndef RENDERER3D_SAMPLING_ANTIALIASING_H
+#define RENDERER3D_SAMPLING_ANTIALIASING_H
+
+#include <stdint.h>
+
+#include <vec3d/types.h>
+
+/* Scalar sample offset. */
+vec3d antialiasing_sample(uint32_t sample_index, uint32_t sample_count);
+
+/* AVX2: eight independent sample indices and counts. */
+void antialiasing_sample_x8(
+    const uint32_t *restrict sample_indices,
+    const uint32_t *restrict sample_counts,
+    vec3dx8 *restrict offsets
+);
 
 #endif
 ================================================================================
@@ -713,6 +796,34 @@ typedef struct {
 } scene;
 
 #endif
+================================================================================
+HEADER: include/renderer3d/shadow/directional.h
+================================================================================
+
+
+#ifndef RENDERER3D_SHADOW_DIRECTIONAL_H
+#define RENDERER3D_SHADOW_DIRECTIONAL_H
+
+#include <renderer3d/scene/intersect.h>
+#include <renderer3d/light/types.h>
+
+/* Scalar */
+int shadow_directional(
+    const scene *scene,
+    const hit_record *record,
+    directional_light light
+);
+
+/* AVX2 x8 */
+void shadow_directional_x8(
+    const scene *restrict scene,
+    const hit_recordx8 *restrict records,
+    const directional_lightx8 *restrict light,
+    int *restrict shadowed
+);
+
+#endif
+
 ================================================================================
 HEADER: include/rt2constants.h
 ================================================================================
