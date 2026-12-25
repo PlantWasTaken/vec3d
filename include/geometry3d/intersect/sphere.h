@@ -1,5 +1,5 @@
-#ifndef GEOMETRY3D_INTERSECT_SSPHERE_H
-#define GEOMETRY3D_INTERSECT_SSPHERE_H
+#ifndef GEOMETRY3D_INTERSECT_SPHERE_H
+#define GEOMETRY3D_INTERSECT_SPHERE_H
 
 #include <geometry3d/types.h>
 #include <ray3d/types.h>

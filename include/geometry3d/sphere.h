@@ -49,6 +49,15 @@ void sphere3dx8_contains_sphere(
     int r[8]
 );
 
+vec3d sphere3d_surface_normal_at(
+    sphere3d sphere,
+    vec3d point
+);
 
+void sphere3dx8_surface_normal_at(
+    const sphere3dx8 *restrict sphere,
+    const vec3dx8 *restrict point,
+    vec3dx8 *restrict output
+);
 
 #endif

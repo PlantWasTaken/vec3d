@@ -1,0 +1,17 @@
+#ifndef RENDERER3D_IMAGE_H
+#define RENDERER3D_IMAGE_H
+
+#include <stdint.h>
+#include <renderer3d/image/types.h>
+
+image image_create(uint32_t width, uint32_t height);
+void image_destroy(image *im);
+
+void image_set_pixel(
+    image *im,
+    uint32_t x,
+    uint32_t y,
+    color c
+);
+
+#endif

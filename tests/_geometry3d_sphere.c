@@ -509,6 +509,108 @@ static void test_sphere_intersect_ray_x8(void) {
     }
 }
 
+static void test_sphere_surface_normal_at(void) {
+    const sphere3d sphere = {
+        .center = {0.0f, 0.0f, 0.0f},
+        .radius = 2.0f
+    };
+
+    const vec3d points[6] = {
+        {2.0f, 0.0f, 0.0f},
+        {-2.0f, 0.0f, 0.0f},
+        {0.0f, 2.0f, 0.0f},
+        {0.0f, -2.0f, 0.0f},
+        {0.0f, 0.0f, 2.0f},
+        {0.0f, 0.0f, -2.0f}
+    };
+
+    const vec3d expected[6] = {
+        {1.0f, 0.0f, 0.0f},
+        {-1.0f, 0.0f, 0.0f},
+        {0.0f, 1.0f, 0.0f},
+        {0.0f, -1.0f, 0.0f},
+        {0.0f, 0.0f, 1.0f},
+        {0.0f, 0.0f, -1.0f}
+    };
+
+    for (int i = 0; i < 6; ++i) {
+        const vec3d normal = sphere3d_surface_normal_at(
+            sphere,
+            points[i]
+        );
+
+        check_vec3d(normal, expected[i]);
+        assert_near(vec3d_length(normal), 1.0f);
+    }
+}
+
+static void test_sphere_surface_normal_at_x8(void) {
+    const vec3d centers[8] = {
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 0.0f}
+    };
+
+    const vec3d points[8] = {
+        {2.0f, 0.0f, 0.0f},
+        {-2.0f, 0.0f, 0.0f},
+        {0.0f, 2.0f, 0.0f},
+        {0.0f, -2.0f, 0.0f},
+        {0.0f, 0.0f, 2.0f},
+        {0.0f, 0.0f, -2.0f},
+        {1.41421356f, 1.41421356f, 0.0f},
+        {0.0f, 1.41421356f, 1.41421356f}
+    };
+
+    const vec3d expected[8] = {
+        {1.0f, 0.0f, 0.0f},
+        {-1.0f, 0.0f, 0.0f},
+        {0.0f, 1.0f, 0.0f},
+        {0.0f, -1.0f, 0.0f},
+        {0.0f, 0.0f, 1.0f},
+        {0.0f, 0.0f, -1.0f},
+        {0.70710678f, 0.70710678f, 0.0f},
+        {0.0f, 0.70710678f, 0.70710678f}
+    };
+
+    sphere3dx8 sphere = {0};
+    sphere.center = pack_vec3dx8(centers);
+
+    for (int i = 0; i < 8; ++i) {
+        sphere.radius[i] = 2.0f;
+    }
+
+    const vec3dx8 packed_points = pack_vec3dx8(points);
+    vec3dx8 normals;
+
+    sphere3dx8_surface_normal_at(
+        &sphere,
+        &packed_points,
+        &normals
+    );
+
+    const vec3d unpacked[8] = {
+        {normals.x[0], normals.y[0], normals.z[0]},
+        {normals.x[1], normals.y[1], normals.z[1]},
+        {normals.x[2], normals.y[2], normals.z[2]},
+        {normals.x[3], normals.y[3], normals.z[3]},
+        {normals.x[4], normals.y[4], normals.z[4]},
+        {normals.x[5], normals.y[5], normals.z[5]},
+        {normals.x[6], normals.y[6], normals.z[6]},
+        {normals.x[7], normals.y[7], normals.z[7]}
+    };
+
+    for (int i = 0; i < 8; ++i) {
+        check_vec3d(unpacked[i], expected[i]);
+        assert_near(vec3d_length(unpacked[i]), 1.0f);
+    }
+}
+
 /* Test runner */
 
 void test_geometry3d_sphere(void);
@@ -540,4 +642,10 @@ void test_geometry3d_sphere(void) {
 
     puts("Testing SIMD ray-sphere intersection");
     test_sphere_intersect_ray_x8();
+
+    puts("Testing scalar sphere surface normal");
+    test_sphere_surface_normal_at();
+    
+    puts("Testing SIMD sphere surface normal");
+    test_sphere_surface_normal_at_x8();
 }

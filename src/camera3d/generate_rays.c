@@ -1,9 +1,12 @@
+
 #include <immintrin.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <math.h>
 
 #include <camera3d/generate_rays.h>
+#include <vec3d/arithmetic.h>
+#include <vec3d/vector.h>
 
 ray3d camera3d_generate_ray(
     const camera3d *camera,
@@ -26,36 +29,17 @@ ray3d camera3d_generate_ray(
     const float screen_x = (2.0f * u - 1.0f) * half_width;
     const float screen_y = (1.0f - 2.0f * v) * half_height;
 
-    vec3d direction = {
-        .x = camera->forward.x
-           + camera->right.x * screen_x
-           + camera->up.x * screen_y,
-
-        .y = camera->forward.y
-           + camera->right.y * screen_x
-           + camera->up.y * screen_y,
-
-        .z = camera->forward.z
-           + camera->right.z * screen_x
-           + camera->up.z * screen_y
-    };
-
-    const float length_sq =
-        direction.x * direction.x +
-        direction.y * direction.y +
-        direction.z * direction.z;
-
-    if (length_sq > 0.0f) {
-        const float inverse_length = 1.0f / sqrtf(length_sq);
-
-        direction.x *= inverse_length;
-        direction.y *= inverse_length;
-        direction.z *= inverse_length;
-    }
+    const vec3d direction = vec3d_add(
+        camera->forward,
+        vec3d_add(
+            vec3d_scale(camera->right, screen_x),
+            vec3d_scale(camera->up, screen_y)
+        )
+    );
 
     return (ray3d) {
         .origin = camera->position,
-        .direction = direction
+        .direction = vec3d_normalize(direction)
     };
 }
 
@@ -116,63 +100,123 @@ void camera3d_generate_rays_x8(
         half_height
     );
 
-    const __m256 dx = _mm256_add_ps(
-        _mm256_set1_ps(camera->forward.x),
-        _mm256_add_ps(
-            _mm256_mul_ps(_mm256_set1_ps(camera->right.x), screen_x),
-            _mm256_mul_ps(_mm256_set1_ps(camera->up.x), screen_y)
-        )
-    );
+    const vec3dx8 forward = {
+        .x = {
+            camera->forward.x, camera->forward.x,
+            camera->forward.x, camera->forward.x,
+            camera->forward.x, camera->forward.x,
+            camera->forward.x, camera->forward.x
+        },
+        .y = {
+            camera->forward.y, camera->forward.y,
+            camera->forward.y, camera->forward.y,
+            camera->forward.y, camera->forward.y,
+            camera->forward.y, camera->forward.y
+        },
+        .z = {
+            camera->forward.z, camera->forward.z,
+            camera->forward.z, camera->forward.z,
+            camera->forward.z, camera->forward.z,
+            camera->forward.z, camera->forward.z
+        }
+    };
 
-    const __m256 dy = _mm256_add_ps(
-        _mm256_set1_ps(camera->forward.y),
-        _mm256_add_ps(
-            _mm256_mul_ps(_mm256_set1_ps(camera->right.y), screen_x),
-            _mm256_mul_ps(_mm256_set1_ps(camera->up.y), screen_y)
-        )
-    );
+    vec3dx8 right = {
+        .x = {
+            camera->right.x, camera->right.x,
+            camera->right.x, camera->right.x,
+            camera->right.x, camera->right.x,
+            camera->right.x, camera->right.x
+        },
+        .y = {
+            camera->right.y, camera->right.y,
+            camera->right.y, camera->right.y,
+            camera->right.y, camera->right.y,
+            camera->right.y, camera->right.y
+        },
+        .z = {
+            camera->right.z, camera->right.z,
+            camera->right.z, camera->right.z,
+            camera->right.z, camera->right.z,
+            camera->right.z, camera->right.z
+        }
+    };
 
-    const __m256 dz = _mm256_add_ps(
-        _mm256_set1_ps(camera->forward.z),
-        _mm256_add_ps(
-            _mm256_mul_ps(_mm256_set1_ps(camera->right.z), screen_x),
-            _mm256_mul_ps(_mm256_set1_ps(camera->up.z), screen_y)
-        )
-    );
+    const vec3dx8 up = {
+        .x = {
+            camera->up.x, camera->up.x,
+            camera->up.x, camera->up.x,
+            camera->up.x, camera->up.x,
+            camera->up.x, camera->up.x
+        },
+        .y = {
+            camera->up.y, camera->up.y,
+            camera->up.y, camera->up.y,
+            camera->up.y, camera->up.y,
+            camera->up.y, camera->up.y
+        },
+        .z = {
+            camera->up.z, camera->up.z,
+            camera->up.z, camera->up.z,
+            camera->up.z, camera->up.z,
+            camera->up.z, camera->up.z
+        }
+    };
 
-    const __m256 length_sq = _mm256_add_ps(
-        _mm256_mul_ps(dx, dx),
-        _mm256_add_ps(
-            _mm256_mul_ps(dy, dy),
-            _mm256_mul_ps(dz, dz)
-        )
-    );
+    vec3dx8 screen_right;
+    vec3dx8 screen_up;
+    vec3dx8 direction;
 
-    const __m256 inverse_length = _mm256_div_ps(
-        one,
-        _mm256_sqrt_ps(length_sq)
-    );
+    _mm256_storeu_ps(screen_right.x, _mm256_mul_ps(
+        _mm256_loadu_ps(right.x), screen_x
+    ));
+    _mm256_storeu_ps(screen_right.y, _mm256_mul_ps(
+        _mm256_loadu_ps(right.y), screen_x
+    ));
+    _mm256_storeu_ps(screen_right.z, _mm256_mul_ps(
+        _mm256_loadu_ps(right.z), screen_x
+    ));
 
-    const __m256 normalized_x = _mm256_mul_ps(dx, inverse_length);
-    const __m256 normalized_y = _mm256_mul_ps(dy, inverse_length);
-    const __m256 normalized_z = _mm256_mul_ps(dz, inverse_length);
+    _mm256_storeu_ps(screen_up.x, _mm256_mul_ps(
+        _mm256_loadu_ps(up.x), screen_y
+    ));
+    _mm256_storeu_ps(screen_up.y, _mm256_mul_ps(
+        _mm256_loadu_ps(up.y), screen_y
+    ));
+    _mm256_storeu_ps(screen_up.z, _mm256_mul_ps(
+        _mm256_loadu_ps(up.z), screen_y
+    ));
 
-    _mm256_storeu_ps(
-        output->origin.x,
-        _mm256_set1_ps(camera->position.x)
-    );
+    vec3dx8_add(&screen_right, &screen_up, &direction);
+    vec3dx8_add(&direction, &forward, &direction);
+    vec3dx8_normalize(&direction, &direction);
 
-    _mm256_storeu_ps(
-        output->origin.y,
-        _mm256_set1_ps(camera->position.y)
-    );
+    output->origin.x[0] = camera->position.x;
+    output->origin.x[1] = camera->position.x;
+    output->origin.x[2] = camera->position.x;
+    output->origin.x[3] = camera->position.x;
+    output->origin.x[4] = camera->position.x;
+    output->origin.x[5] = camera->position.x;
+    output->origin.x[6] = camera->position.x;
+    output->origin.x[7] = camera->position.x;
 
-    _mm256_storeu_ps(
-        output->origin.z,
-        _mm256_set1_ps(camera->position.z)
-    );
+    output->origin.y[0] = camera->position.y;
+    output->origin.y[1] = camera->position.y;
+    output->origin.y[2] = camera->position.y;
+    output->origin.y[3] = camera->position.y;
+    output->origin.y[4] = camera->position.y;
+    output->origin.y[5] = camera->position.y;
+    output->origin.y[6] = camera->position.y;
+    output->origin.y[7] = camera->position.y;
 
-    _mm256_storeu_ps(output->direction.x, normalized_x);
-    _mm256_storeu_ps(output->direction.y, normalized_y);
-    _mm256_storeu_ps(output->direction.z, normalized_z);
+    output->origin.z[0] = camera->position.z;
+    output->origin.z[1] = camera->position.z;
+    output->origin.z[2] = camera->position.z;
+    output->origin.z[3] = camera->position.z;
+    output->origin.z[4] = camera->position.z;
+    output->origin.z[5] = camera->position.z;
+    output->origin.z[6] = camera->position.z;
+    output->origin.z[7] = camera->position.z;
+
+    output->direction = direction;
 }

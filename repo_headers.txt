@@ -1,5 +1,75 @@
 
 ================================================================================
+HEADER: include/camera3d/camera.h
+================================================================================
+
+#ifndef CAMERA3D_CAMERA_H
+#define CAMERA3D_CAMERA_H
+
+#include <camera3d/types.h>
+
+camera3d camera3d_look_at(
+    vec3d position,
+    vec3d target,
+    vec3d world_up,
+    
+    float fov,
+    float aspect_ratio
+);
+
+#endif
+================================================================================
+HEADER: include/camera3d/generate_rays.h
+================================================================================
+
+#ifndef CAMERA3D_GENERATE_RAYS_H
+#define CAMERA3D_GENERATE_RAYS_H
+
+#include <stdint.h>
+
+#include <camera3d/types.h>
+#include <ray3d/types.h>
+
+ray3d camera3d_generate_ray(
+    const camera3d *camera,
+    uint32_t x,
+    uint32_t y,
+    uint32_t width,
+    uint32_t height
+);
+
+void camera3d_generate_rays_x8(
+    const camera3d *camera,
+    const uint32_t *restrict x,
+    const uint32_t *restrict y,
+    uint32_t width,
+    uint32_t height,
+    ray3dx8 *restrict output
+);
+
+#endif
+================================================================================
+HEADER: include/camera3d/types.h
+================================================================================
+
+#ifndef CAMERA3D_TYPES_H
+#define CAMERA3D_TYPES_H
+
+#include <vec3d/types.h>
+
+typedef struct {
+    vec3d position;
+    vec3d forward;
+    vec3d right;
+    vec3d up;
+
+    float fov;
+    float half_height;
+    float half_width;
+} camera3d;
+
+#endif
+================================================================================
 HEADER: include/geometry3d/geometry3d.h
 ================================================================================
 
@@ -7,7 +77,10 @@ HEADER: include/geometry3d/geometry3d.h
 #define GEOMETRY3D_H
 
 #include <geometry3d/plane.h>
+#include <geometry3d/intersect/plane.h>
 
+#include <geometry3d/sphere.h>
+#include <geometry3d/intersect/sphere.h>
 #endif
 ================================================================================
 HEADER: include/geometry3d/intersect/intersect3d.h
@@ -336,6 +409,147 @@ typedef struct {
 
 #endif
 ================================================================================
+HEADER: include/renderer3d/image/image.h
+================================================================================
+
+#ifndef RENDERER3D_IMAGE_H
+#define RENDERER3D_IMAGE_H
+
+#include <stdint.h>
+#include <renderer3d/image/types.h>
+
+image image_create(uint32_t width, uint32_t height);
+void image_destroy(image *im);
+
+void image_set_pixel(
+    image *im,
+    uint32_t x,
+    uint32_t y,
+    color c
+);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/image/types.h
+================================================================================
+
+#ifndef RENDERER3D_IMAGE_TYPES_H
+#define RENDERER3D_IMAGE_TYPES_H
+
+#include <stdint.h>
+
+typedef struct {
+    float r;
+    float g;
+    float b;
+} color;
+
+typedef struct {
+    float r[8];
+    float g[8];
+    float b[8];
+} colorx8;
+
+typedef struct {
+    uint32_t width;
+    uint32_t height;
+    color *pixels;
+} image;
+
+#endif
+================================================================================
+HEADER: include/renderer3d/light/diffuse.h
+================================================================================
+
+#ifndef RENDERER3D_LIGHT_DIFFUSE_H
+#define RENDERER3D_LIGHT_DIFFUSE_H
+
+#include <renderer3d/material/types.h>
+#include <renderer3d/light/types.h>
+
+color light_diffuse(
+    material m,
+    directional_light light,
+    vec3d normal
+);
+
+void light_diffuse_x8(
+    const material *restrict m,
+    const directional_lightx8 *restrict light,
+    const vec3dx8 *restrict normal,
+    colorx8 *restrict output
+);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/light/light.h
+================================================================================
+
+#ifndef RENDERER3D_LIGHT_H
+#define RENDERER3D_LIGHT_H
+
+
+#include <renderer3d/light/types.h>
+#include <diffuse.h>
+
+
+#endif
+================================================================================
+HEADER: include/renderer3d/light/types.h
+================================================================================
+
+#ifndef RENDERER3D_LIGHT_TYPES_H
+#define RENDERER3D_LIGHT_TYPES_H
+
+#include <vec3d/types.h>
+#include <renderer3d/image/types.h>
+
+typedef struct {
+    vec3d direction;
+    color c;
+} directional_light;
+
+typedef struct {
+    vec3dx8 direction;
+    colorx8 c;
+} directional_lightx8;
+
+#endif
+================================================================================
+HEADER: include/renderer3d/material/albedo.h
+================================================================================
+
+#ifndef RENDERER3D_ALBEDO_H
+#define RENDERER3D_ALBEDO_H
+
+//not used
+
+#endif
+================================================================================
+HEADER: include/renderer3d/material/material.h
+================================================================================
+
+#ifndef RENDERER3D_MATERIAL_H
+#define RENDERER3D_MATERIAL_H
+
+#include <renderer3d/material/types.h>
+
+#endif
+================================================================================
+HEADER: include/renderer3d/material/types.h
+================================================================================
+
+#ifndef RENDERER3D_MATERIAL_TYPES_H
+#define RENDERER3D_MATERIAL_TYPES_H
+
+#include <renderer3d/image/types.h>
+
+typedef struct {
+    color albedo;
+} material;
+
+#endif
+================================================================================
 HEADER: include/rt2constants.h
 ================================================================================
 
@@ -350,6 +564,15 @@ HEADER: include/rt2constants.h
 #define DEG_TO_RAD (3.1415927f / 180.0f)
 #define SEED 67
 #define E   2.7182817f
+
+//CAMERA AND IMAGE
+#define WIDTH 1920
+#define HEIGHT 1080
+
+#define FOV 90
+#define FOV_RAD (FOV * (PI / 180.0f))
+
+#define ASPECT_RATIO (*float)(WIDTH / HEIGHT)
 ================================================================================
 HEADER: include/vec3d/arithmetic.h
 ================================================================================
@@ -663,11 +886,15 @@ GEOMETRY3D_SRC = $(wildcard src/geometry3d/*.c) \
                  $(wildcard src/geometry3d/*/*.c) \
                  $(wildcard src/geometry3d/*/*/*.c)
 
+CAMERA3D_SRC = $(wildcard src/camera3d/*.c) \
+               $(wildcard src/camera3d/*/*.c) \
+               $(wildcard src/camera3d/*/*/*.c)
+
 TEST_SRC = $(wildcard tests/*.c) \
            $(wildcard tests/*/*.c) \
            $(wildcard tests/*/*/*.c)
 
-ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC)
+ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC) $(CAMERA3D_SRC)
 
 ALL_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(ALL_SRC))
 TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))
