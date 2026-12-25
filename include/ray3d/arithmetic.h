@@ -7,7 +7,7 @@
 #include <ray3d/types.h>
 
 vec3d ray3d_at(ray3d ray, float t);
-void ray3dx8_at(const ray3dx8* restrict ray, float t, vec3dx8* restrict ret);
+void ray3dx8_at( const ray3dx8 *restrict ray, const float *restrict t, vec3dx8 *restrict ret);
 
 ray3d ray3d_translate(ray3d ray, vec3d offset);
 void ray3dx8_translate(const ray3dx8* restrict ray, const vec3dx8* restrict offset, ray3dx8* restrict ret);

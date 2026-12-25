@@ -14,4 +14,6 @@ void image_set_pixel(
     color c
 );
 
+int image_write_ppm(const image *im, const char *filename);
+
 #endif

@@ -75,7 +75,12 @@ static void test_at(void)
         expected.z[i] = rv.origin.z[i] + rv.direction.z[i] * 2.0f;
     }
 
-    ray3dx8_at(&rv, 2.0f, &r);
+    float sc[8] = {
+        2.0f, 2.0f, 2.0f, 2.0f,
+        2.0f, 2.0f, 2.0f, 2.0f
+    };
+
+    ray3dx8_at(&rv, sc, &r);
     check_vec3dx8(&r, &expected);
 }
 

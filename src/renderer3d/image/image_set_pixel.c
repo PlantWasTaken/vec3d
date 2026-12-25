@@ -1,6 +1,6 @@
 #include <stdint.h>
 
-#include <renderer3d/image/types.h>
+#include <renderer3d/image/image.h>
 
 void image_set_pixel(
     image *im,

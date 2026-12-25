@@ -8,18 +8,17 @@ vec3d vec3d_scale(vec3d v, float s) {
 
 void vec3dx8_scale(
     const vec3dx8 *restrict v,
-    const float s,
+    const float *restrict s,
     vec3dx8 *restrict r
 ) {
-    const __m256 sv = _mm256_set1_ps(s);
+    const __m256 sv = _mm256_loadu_ps(s);
 
-    vec3dx8 svx8;
+    _mm256_storeu_ps(r->x,
+        _mm256_mul_ps(_mm256_loadu_ps(v->x), sv));
 
-    //broadcast sv to svx8
-    _mm256_storeu_ps(svx8.x, sv);
-    _mm256_storeu_ps(svx8.y, sv);
-    _mm256_storeu_ps(svx8.z, sv);
+    _mm256_storeu_ps(r->y,
+        _mm256_mul_ps(_mm256_loadu_ps(v->y), sv));
 
-    //mul
-    vec3dx8_mul(v, &svx8, r);
+    _mm256_storeu_ps(r->z,
+        _mm256_mul_ps(_mm256_loadu_ps(v->z), sv));
 }

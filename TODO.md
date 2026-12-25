@@ -251,19 +251,19 @@
 
 ## Camera operations
 
--   [ ] `camera_init()` --- Initialize camera
+-   [x] `camera_init()` --- Initialize camera
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
--   [ ] `camera_look_at()` --- Orient camera toward target
+-   [x] `camera_look_at()` --- Orient camera toward target
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
--   [ ] `camera_set_fov()` --- Set field of view
+-   [x] `camera_set_fov()` --- Set field of view
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
--   [ ] `camera_set_aspect()` --- Set aspect ratio
+-   [x] `camera_set_aspect()` --- Set aspect ratio
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
--   [ ] `camera_get_ray(u, v)` --- Generate ray through pixel
+-   [x] `camera_get_ray(u, v)` --- Generate ray through pixel
     -   [ ] x1 scalar
     -   [ ] x8 SIMD
 -   [ ] `camera_get_ray_jittered(u, v)` --- Generate antialiased ray

@@ -19,18 +19,7 @@ void plane3dx8_project_point(
     plane3dx8_signed_distance(plane, point, distance);
 
     vec3dx8 normal_offset;
-    vec3dx8_scale(&plane->normal, 1.0f, &normal_offset);
-
-    __m256 d = _mm256_loadu_ps(distance);
-    _mm256_storeu_ps(normal_offset.x, _mm256_mul_ps(
-        _mm256_loadu_ps(normal_offset.x), d
-    ));
-    _mm256_storeu_ps(normal_offset.y, _mm256_mul_ps(
-        _mm256_loadu_ps(normal_offset.y), d
-    ));
-    _mm256_storeu_ps(normal_offset.z, _mm256_mul_ps(
-        _mm256_loadu_ps(normal_offset.z), d
-    ));
+    vec3dx8_scale(&plane->normal, distance, &normal_offset);
 
     vec3dx8_sub(point, &normal_offset, r);
 }

@@ -1,7 +1,7 @@
-#include <stdlib.h>
 #include <stdint.h>
+#include <stdlib.h>
 
-#include <renderer3d/image/types.h>
+#include <renderer3d/image/image.h>
 
 image image_create(uint32_t width, uint32_t height) {
     image im = {

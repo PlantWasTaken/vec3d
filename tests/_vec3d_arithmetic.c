@@ -157,7 +157,12 @@ static void test_scale(void)
         expected.z[i] = av.z[i] * 5.0f;
     }
 
-    vec3dx8_scale(&av, 5.0f, &r);
+    float sc[8] = {
+        5.0f, 5.0f, 5.0f, 5.0f,
+        5.0f, 5.0f, 5.0f, 5.0f
+    };
+
+    vec3dx8_scale(&av, sc, &r);
     check_vec3dx8(&r, &expected);
 }
 

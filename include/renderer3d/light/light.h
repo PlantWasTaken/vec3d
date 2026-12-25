@@ -3,7 +3,7 @@
 
 
 #include <renderer3d/light/types.h>
-#include <diffuse.h>
+#include <renderer3d/light/diffuse.h>
 
 
 #endif

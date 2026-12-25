@@ -14,9 +14,9 @@ vec3d ray3d_at(ray3d ray, float t)
 }
 
 void ray3dx8_at(
-    const ray3dx8* restrict ray,
-    float t,
-    vec3dx8* restrict ret
+    const ray3dx8 *restrict ray,
+    const float *restrict t,
+    vec3dx8 *restrict ret
 ) {
     vec3dx8 scaled;
     vec3dx8_scale(&ray->direction, t, &scaled);

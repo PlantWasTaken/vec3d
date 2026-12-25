@@ -11,6 +11,7 @@ void test_geometry3d_sphere(void);
 void test_geometry3d_plane(void);
 void test_camera3d_camera(void);
 void test_camera3d_generate_rays(void);
+void test_scene_intersect(void);
 
 int main(void)
 {
@@ -25,6 +26,7 @@ int main(void)
     test_geometry3d_plane();
     test_camera3d_camera();
     test_camera3d_generate_rays();
+    test_scene_intersect();
 
     printf("All tests complete!\n");
     return 0;

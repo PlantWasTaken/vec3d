@@ -33,9 +33,19 @@ void vec3dx8_dist(const vec3dx8* restrict a, const vec3dx8* restrict b, float* r
 
 //clamped [0, 1] 
 vec3d vec3d_lerp_clamped(vec3d a, vec3d b, float t);
-void vec3dx8_lerp_clamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+void vec3dx8_lerp_clamped(
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const float *restrict t,
+    vec3dx8 *restrict r
+);
 vec3d vec3d_lerp_unclamped(vec3d a, vec3d b, float t);
-void vec3dx8_lerp_unclamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+void vec3dx8_lerp_unclamped(
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const float *restrict t,
+    vec3dx8 *restrict r
+);
 vec3d vec3d_proj(vec3d a, vec3d b);
 void vec3dx8_proj(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
 vec3d vec3d_proj_norm(vec3d a, vec3d b);

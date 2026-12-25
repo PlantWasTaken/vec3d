@@ -18,21 +18,28 @@ vec3d vec3d_lerp_clamped(vec3d a, vec3d b, float t) {
 }
 
 void vec3dx8_lerp_clamped(
-    const vec3dx8* restrict a, 
-    const vec3dx8* restrict b, 
-    const float t, 
-    vec3dx8* restrict r
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const float *restrict t,
+    vec3dx8 *restrict r
 ) {
-    float sc = clamp(t);
+    __m256 tv = _mm256_loadu_ps(t);
+    tv = _mm256_max_ps(_mm256_setzero_ps(), tv);
+    tv = _mm256_min_ps(_mm256_set1_ps(1.0f), tv);
 
-    vec3dx8 v;
+    const __m256 ax = _mm256_loadu_ps(a->x);
+    const __m256 ay = _mm256_loadu_ps(a->y);
+    const __m256 az = _mm256_loadu_ps(a->z);
 
-    //(b-a)*t
-    vec3dx8_sub(b, a, &v);
-    vec3dx8_scale(&v, sc, &v);
+    _mm256_storeu_ps(r->x,
+        _mm256_add_ps(ax, _mm256_mul_ps(
+            _mm256_sub_ps(_mm256_loadu_ps(b->x), ax), tv)));
 
-    //a + (b-a)*t
-    vec3dx8_add(a, &v, &v);
+    _mm256_storeu_ps(r->y,
+        _mm256_add_ps(ay, _mm256_mul_ps(
+            _mm256_sub_ps(_mm256_loadu_ps(b->y), ay), tv)));
 
-    *r = v;
+    _mm256_storeu_ps(r->z,
+        _mm256_add_ps(az, _mm256_mul_ps(
+            _mm256_sub_ps(_mm256_loadu_ps(b->z), az), tv)));
 }

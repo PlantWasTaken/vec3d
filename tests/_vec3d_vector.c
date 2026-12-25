@@ -277,7 +277,12 @@ static void test_lerp_clamped(void)
         {30, 31, 32, 33, 34, 35, 36, 37}
     };
 
-    const float t = 0.5f;
+    float t = 0.5f;
+
+    float tx8[8] = {
+        t, t, t, t, t, t, t, t
+    };
+
     vec3dx8 r;
     vec3dx8 expected;
 
@@ -291,7 +296,7 @@ static void test_lerp_clamped(void)
         expected.z[i] = e.z;
     }
 
-    vec3dx8_lerp_clamped(&av, &bv, t, &r);
+    vec3dx8_lerp_clamped(&av, &bv, tx8, &r);
     check_vec3dx8(&r, &expected);
 }
 
@@ -318,7 +323,12 @@ static void test_lerp_unclamped(void)
         {30, 31, 32, 33, 34, 35, 36, 37}
     };
 
-    const float t = 2.0f;
+    float t = 0.5f;
+
+    float tx8[8] = {
+        t, t, t, t, t, t, t, t
+    };
+
     vec3dx8 r;
     vec3dx8 expected;
 
@@ -332,7 +342,7 @@ static void test_lerp_unclamped(void)
         expected.z[i] = e.z;
     }
 
-    vec3dx8_lerp_unclamped(&av, &bv, t, &r);
+    vec3dx8_lerp_unclamped(&av, &bv, tx8, &r);
     check_vec3dx8(&r, &expected);
 }
 

@@ -22,26 +22,72 @@ color light_diffuse(
     };
 }
 
+
 void light_diffuse_x8(
-    const material *restrict m,
+    const material *restrict materials,
     const directional_lightx8 *restrict light,
     const vec3dx8 *restrict normal,
     colorx8 *restrict output
 ) {
-    vec3dx8 light_direction;
-    float intensity[8];
+    const __m256 zero = _mm256_setzero_ps();
 
-    vec3dx8_neg(&light->direction, &light_direction);
-    vec3dx8_dot(normal, &light_direction, intensity);
-
-    const __m256 factor = _mm256_max_ps(
-        _mm256_loadu_ps(intensity),
-        _mm256_setzero_ps()
+    const __m256 albedo_r = _mm256_setr_ps(
+        materials[0].albedo.r,
+        materials[1].albedo.r,
+        materials[2].albedo.r,
+        materials[3].albedo.r,
+        materials[4].albedo.r,
+        materials[5].albedo.r,
+        materials[6].albedo.r,
+        materials[7].albedo.r
     );
 
-    const __m256 albedo_r = _mm256_set1_ps(m->albedo.r);
-    const __m256 albedo_g = _mm256_set1_ps(m->albedo.g);
-    const __m256 albedo_b = _mm256_set1_ps(m->albedo.b);
+    const __m256 albedo_g = _mm256_setr_ps(
+        materials[0].albedo.g,
+        materials[1].albedo.g,
+        materials[2].albedo.g,
+        materials[3].albedo.g,
+        materials[4].albedo.g,
+        materials[5].albedo.g,
+        materials[6].albedo.g,
+        materials[7].albedo.g
+    );
+
+    const __m256 albedo_b = _mm256_setr_ps(
+        materials[0].albedo.b,
+        materials[1].albedo.b,
+        materials[2].albedo.b,
+        materials[3].albedo.b,
+        materials[4].albedo.b,
+        materials[5].albedo.b,
+        materials[6].albedo.b,
+        materials[7].albedo.b
+    );
+
+    const __m256 nx = _mm256_loadu_ps(normal->x);
+    const __m256 ny = _mm256_loadu_ps(normal->y);
+    const __m256 nz = _mm256_loadu_ps(normal->z);
+
+    const __m256 lx = _mm256_sub_ps(
+        zero,
+        _mm256_loadu_ps(light->direction.x)
+    );
+
+    const __m256 ly = _mm256_sub_ps(
+        zero,
+        _mm256_loadu_ps(light->direction.y)
+    );
+
+    const __m256 lz = _mm256_sub_ps(
+        zero,
+        _mm256_loadu_ps(light->direction.z)
+    );
+
+    __m256 intensity = _mm256_mul_ps(nx, lx);
+    intensity = _mm256_add_ps(intensity, _mm256_mul_ps(ny, ly));
+    intensity = _mm256_add_ps(intensity, _mm256_mul_ps(nz, lz));
+
+    intensity = _mm256_max_ps(intensity, zero);
 
     const __m256 light_r = _mm256_loadu_ps(light->c.r);
     const __m256 light_g = _mm256_loadu_ps(light->c.g);
@@ -49,16 +95,16 @@ void light_diffuse_x8(
 
     _mm256_storeu_ps(
         output->r,
-        _mm256_mul_ps(_mm256_mul_ps(albedo_r, light_r), factor)
+        _mm256_mul_ps(_mm256_mul_ps(albedo_r, light_r), intensity)
     );
 
     _mm256_storeu_ps(
         output->g,
-        _mm256_mul_ps(_mm256_mul_ps(albedo_g, light_g), factor)
+        _mm256_mul_ps(_mm256_mul_ps(albedo_g, light_g), intensity)
     );
 
     _mm256_storeu_ps(
         output->b,
-        _mm256_mul_ps(_mm256_mul_ps(albedo_b, light_b), factor)
+        _mm256_mul_ps(_mm256_mul_ps(albedo_b, light_b), intensity)
     );
 }

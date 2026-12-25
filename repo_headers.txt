@@ -118,8 +118,8 @@ void plane3dx8_intersect_ray(
 HEADER: include/geometry3d/intersect/sphere.h
 ================================================================================
 
-#ifndef GEOMETRY3D_INTERSECT_SSPHERE_H
-#define GEOMETRY3D_INTERSECT_SSPHERE_H
+#ifndef GEOMETRY3D_INTERSECT_SPHERE_H
+#define GEOMETRY3D_INTERSECT_SPHERE_H
 
 #include <geometry3d/types.h>
 #include <ray3d/types.h>
@@ -254,7 +254,16 @@ void sphere3dx8_contains_sphere(
     int r[8]
 );
 
+vec3d sphere3d_surface_normal_at(
+    sphere3d sphere,
+    vec3d point
+);
 
+void sphere3dx8_surface_normal_at(
+    const sphere3dx8 *restrict sphere,
+    const vec3dx8 *restrict point,
+    vec3dx8 *restrict output
+);
 
 #endif
 ================================================================================
@@ -347,7 +356,7 @@ HEADER: include/ray3d/arithmetic.h
 #include <ray3d/types.h>
 
 vec3d ray3d_at(ray3d ray, float t);
-void ray3dx8_at(const ray3dx8* restrict ray, float t, vec3dx8* restrict ret);
+void ray3dx8_at( const ray3dx8 *restrict ray, const float *restrict t, vec3dx8 *restrict ret);
 
 ray3d ray3d_translate(ray3d ray, vec3d offset);
 void ray3dx8_translate(const ray3dx8* restrict ray, const vec3dx8* restrict offset, ray3dx8* restrict ret);
@@ -406,6 +415,54 @@ typedef struct {
     vec3d origin;
     vec3d direction;
 } ray3d;
+
+#endif
+================================================================================
+HEADER: include/renderer3d/hit/hit.h
+================================================================================
+
+#ifndef RENDERER3D_HIT_H
+#define RENDERER3D_HIT_H
+
+#include <renderer3d/hit/types.h>
+
+#endif
+================================================================================
+HEADER: include/renderer3d/hit/types.h
+================================================================================
+
+#ifndef RENDERER3D_HIT_TYPES_H
+#define RENDERER3D_HIT_TYPES_H
+
+#include <stddef.h>
+
+#include <vec3d/types.h>
+#include <renderer3d/material/types.h>
+
+typedef enum {
+    SCENE_OBJECT_SPHERE,
+    SCENE_OBJECT_PLANE
+} scene_object_type;
+
+typedef struct {
+    int hit;
+    scene_object_type object_type;
+    size_t object_index;
+    float t;
+    vec3d point;
+    vec3d normal;
+    material mat;
+} hit_record;
+
+typedef struct {
+    int hit[8];
+    scene_object_type object_type[8];
+    size_t object_index[8];
+    float t[8];
+    vec3dx8 point;
+    vec3dx8 normal;
+    material mat[8];
+} hit_recordx8;
 
 #endif
 ================================================================================
@@ -550,6 +607,113 @@ typedef struct {
 
 #endif
 ================================================================================
+HEADER: include/renderer3d/scene/intersect.h
+================================================================================
+
+#ifndef RENDERER3D_SCENE_INTERSECT_H
+#define RENDERER3D_SCENE_INTERSECT_H
+
+#include <renderer3d/scene/types.h>
+#include <renderer3d/hit/types.h>
+#include <ray3d/types.h>
+
+/* Scene intersection */
+
+int scene_intersect_ray(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_ray_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+/* Sphere intersection */
+
+int scene_intersect_spheres(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_spheres_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+/* Plane intersection */
+
+int scene_intersect_planes(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_planes_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/scene/scene.h
+================================================================================
+
+#ifndef RENDERER3D_SCENE_SCENE_H
+#define RENDERER3D_SCENE_SCENE_H
+
+#include <renderer3d/scene/types.h>
+
+scene scene_create(void);
+void scene_destroy(scene *s);
+
+int scene_add_sphere(scene *s, sphere3d geometry, material material);
+int scene_add_plane(scene *s, plane3d geometry, material material);
+
+int scene_add_directional_light(scene *s, directional_light light);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/scene/types.h
+================================================================================
+
+#ifndef RENDERER3D_SCENE_TYPES_H
+#define RENDERER3D_SCENE_TYPES_H
+
+#include <stddef.h>
+
+#include <geometry3d/types.h>
+#include <renderer3d/material/types.h>
+#include <renderer3d/light/types.h>
+
+typedef struct {
+    sphere3d geometry;
+    material material;
+} scene_sphere;
+
+typedef struct {
+    plane3d geometry;
+    material material;
+} scene_plane;
+
+typedef struct {
+    scene_sphere *spheres;
+    size_t sphere_count;
+
+    scene_plane *planes;
+    size_t plane_count;
+
+    directional_light *directional_lights;
+    size_t directional_light_count;
+} scene;
+
+#endif
+================================================================================
 HEADER: include/rt2constants.h
 ================================================================================
 
@@ -564,15 +728,6 @@ HEADER: include/rt2constants.h
 #define DEG_TO_RAD (3.1415927f / 180.0f)
 #define SEED 67
 #define E   2.7182817f
-
-//CAMERA AND IMAGE
-#define WIDTH 1920
-#define HEIGHT 1080
-
-#define FOV 90
-#define FOV_RAD (FOV * (PI / 180.0f))
-
-#define ASPECT_RATIO (*float)(WIDTH / HEIGHT)
 ================================================================================
 HEADER: include/vec3d/arithmetic.h
 ================================================================================
@@ -593,7 +748,7 @@ void vec3dx8_mul(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* 
 void vec3dx8_div(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
 
 vec3d vec3d_scale(vec3d v, float s);
-void vec3dx8_scale(const vec3dx8* restrict v, const float s, vec3dx8* restrict r);
+void vec3dx8_scale(const vec3dx8 *restrict v,const float *restrict s,vec3dx8 *restrict r);
 
 vec3d vec3d_neg(vec3d v);
 void vec3dx8_neg(const vec3dx8* restrict v, vec3dx8* restrict r);
@@ -844,9 +999,19 @@ void vec3dx8_dist(const vec3dx8* restrict a, const vec3dx8* restrict b, float* r
 
 //clamped [0, 1] 
 vec3d vec3d_lerp_clamped(vec3d a, vec3d b, float t);
-void vec3dx8_lerp_clamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+void vec3dx8_lerp_clamped(
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const float *restrict t,
+    vec3dx8 *restrict r
+);
 vec3d vec3d_lerp_unclamped(vec3d a, vec3d b, float t);
-void vec3dx8_lerp_unclamped(const vec3dx8* restrict a, const vec3dx8* restrict b, const float t, vec3dx8* restrict r); 
+void vec3dx8_lerp_unclamped(
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const float *restrict t,
+    vec3dx8 *restrict r
+);
 vec3d vec3d_proj(vec3d a, vec3d b);
 void vec3dx8_proj(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r); 
 vec3d vec3d_proj_norm(vec3d a, vec3d b);
@@ -890,11 +1055,15 @@ CAMERA3D_SRC = $(wildcard src/camera3d/*.c) \
                $(wildcard src/camera3d/*/*.c) \
                $(wildcard src/camera3d/*/*/*.c)
 
+RENDERER3D_SRC = $(wildcard src/renderer3d/*.c) \
+                 $(wildcard src/renderer3d/*/*.c) \
+                 $(wildcard src/renderer3d/*/*/*.c)
+
 TEST_SRC = $(wildcard tests/*.c) \
            $(wildcard tests/*/*.c) \
            $(wildcard tests/*/*/*.c)
 
-ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC) $(CAMERA3D_SRC)
+ALL_SRC = $(VEC3D_SRC) $(M256_SRC) $(RAY_SRC) $(GEOMETRY3D_SRC) $(CAMERA3D_SRC) $(RENDERER3D_SRC)
 
 ALL_OBJ = $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(ALL_SRC))
 TEST_OBJ = $(patsubst tests/%.c,$(OBJ_DIR)/tests/%.o,$(TEST_SRC))

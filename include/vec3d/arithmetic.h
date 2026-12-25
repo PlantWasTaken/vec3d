@@ -14,7 +14,7 @@ void vec3dx8_mul(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* 
 void vec3dx8_div(const vec3dx8* restrict a, const vec3dx8* restrict b, vec3dx8* restrict r);
 
 vec3d vec3d_scale(vec3d v, float s);
-void vec3dx8_scale(const vec3dx8* restrict v, const float s, vec3dx8* restrict r);
+void vec3dx8_scale(const vec3dx8 *restrict v,const float *restrict s,vec3dx8 *restrict r);
 
 vec3d vec3d_neg(vec3d v);
 void vec3dx8_neg(const vec3dx8* restrict v, vec3dx8* restrict r);

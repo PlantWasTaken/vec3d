@@ -13,19 +13,14 @@ vec3d vec3d_lerp_unclamped(vec3d a, vec3d b, float t) {
 }
 
 void vec3dx8_lerp_unclamped(
-    const vec3dx8* restrict a, 
-    const vec3dx8* restrict b, 
-    const float t, 
-    vec3dx8* restrict r
+    const vec3dx8 *restrict a,
+    const vec3dx8 *restrict b,
+    const float *restrict t,
+    vec3dx8 *restrict r
 ) {
     vec3dx8 v;
 
-    //(b-a)*t
     vec3dx8_sub(b, a, &v);
     vec3dx8_scale(&v, t, &v);
-
-    //a + (b-a)*t
-    vec3dx8_add(a, &v, &v);
-
-    *r = v;
+    vec3dx8_add(a, &v, r);
 }
