@@ -48,7 +48,7 @@ static void test_renderer3d_path_scalar_hit(void) {
     renderer3d_rng rng;
     renderer3d_rng_seed(&rng, 123U);
 
-    renderer3d_path_bounce(&s, &p, &rng, background);
+    renderer3d_path_bounce(&s, &p, &rng, background, 0U);
 
     assert(p.active == 1);
 
@@ -88,7 +88,7 @@ static void test_renderer3d_path_scalar_miss(void) {
     renderer3d_rng rng;
     renderer3d_rng_seed(&rng, 123U);
 
-    renderer3d_path_bounce(&s, &p, &rng, background);
+    renderer3d_path_bounce(&s, &p, &rng, background, 0U);
 
     assert(p.active == 0);
 
@@ -128,7 +128,7 @@ static void test_renderer3d_path_scalar_inactive(void) {
     renderer3d_rng rng;
     renderer3d_rng_seed(&rng, 123U);
 
-    renderer3d_path_bounce(&s, &p, &rng, background);
+    renderer3d_path_bounce(&s, &p, &rng, background, 0U);
 
     assert(p.active == 0);
 
@@ -197,7 +197,7 @@ static void test_renderer3d_path_x8_mixed_hits(void) {
     renderer3d_rngx8 rng;
     renderer3d_rng_seed_x8(&rng, seeds);
 
-    renderer3d_path_bounce_x8(&s, &p, &rng, background);
+    renderer3d_path_bounce_x8(&s, &p, &rng, background, 0U);
 
     for (int lane = 0; lane < 8; lane++) {
         if (lane % 2 == 0) {
@@ -391,6 +391,102 @@ static void test_renderer3d_path_rr_zero_throughput(void) {
     assert(rng.state == renderer3d_test_rng_state_after(123U, 6U));
 }
 
+static void test_renderer3d_path_nee_direct_light_scalar(void) {
+    puts("Testing renderer3d_path_nee_direct_light_scalar");
+
+    scene_sphere light = {
+        .geometry = {
+            .center = {0.0f, 2.0f, 0.0f},
+            .radius = 0.5f
+        },
+        .material = {
+            .albedo = {0.0f, 0.0f, 0.0f},
+            .emission = {10.0f, 10.0f, 10.0f}
+        }
+    };
+
+    scene_plane floor = {
+        .geometry = {
+            .point = {0.0f, 0.0f, 0.0f},
+            .normal = {0.0f, 1.0f, 0.0f}
+        },
+        .material = {
+            .albedo = {1.0f, 1.0f, 1.0f},
+            .emission = {0.0f, 0.0f, 0.0f}
+        }
+    };
+
+    scene_sphere objects[1] = {light};
+    scene_plane planes[1] = {floor};
+
+    const scene s = {
+        .spheres = objects,
+        .sphere_count = 1,
+        .planes = planes,
+        .plane_count = 1
+    };
+
+    path p = {
+        .ray = {
+            .origin = {0.0f, 1.0f, 0.0f},
+            .direction = {0.0f, -1.0f, 0.0f}
+        },
+        .throughput = {1.0f, 1.0f, 1.0f},
+        .radiance = {0.0f, 0.0f, 0.0f},
+        .active = 1
+    };
+
+    renderer3d_rng rng;
+    renderer3d_rng_seed(&rng, 123U);
+
+    renderer3d_path_bounce(&s, &p, &rng, (color){0.0f, 0.0f, 0.0f}, 1U);
+
+    assert(p.radiance.r > 0.01f);
+    assert(p.radiance.g > 0.01f);
+    assert(p.radiance.b > 0.01f);
+}
+
+static void test_renderer3d_path_nee_no_double_count_primary_hit(void) {
+    puts("Testing renderer3d_path_nee_no_double_count_primary_hit");
+
+    scene_sphere light = {
+        .geometry = {
+            .center = {0.0f, 0.0f, -2.0f},
+            .radius = 1.0f
+        },
+        .material = {
+            .albedo = {0.0f, 0.0f, 0.0f},
+            .emission = {2.0f, 3.0f, 4.0f}
+        }
+    };
+
+    scene_sphere objects[1] = {light};
+    const scene s = {
+        .spheres = objects,
+        .sphere_count = 1
+    };
+
+    path p = {
+        .ray = {
+            .origin = {0.0f, 0.0f, 0.0f},
+            .direction = {0.0f, 0.0f, -1.0f}
+        },
+        .throughput = {1.0f, 1.0f, 1.0f},
+        .radiance = {0.0f, 0.0f, 0.0f},
+        .active = 1
+    };
+
+    renderer3d_rng rng;
+    renderer3d_rng_seed(&rng, 1U);
+
+    renderer3d_path_bounce(&s, &p, &rng, (color){0.0f, 0.0f, 0.0f}, 0U);
+
+    assert_float_near(p.radiance.r, 2.0f, 1e-5f);
+    assert_float_near(p.radiance.g, 3.0f, 1e-5f);
+    assert_float_near(p.radiance.b, 4.0f, 1e-5f);
+    assert(p.active == 0U);
+}
+
 static void test_renderer3d_path_rr_x8(void) {
     puts("Testing renderer3d_path_rr_x8");
 
@@ -509,4 +605,6 @@ void test_renderer3d_path(void) {
     test_renderer3d_path_rr_scalar_terminate();
     test_renderer3d_path_rr_zero_throughput();
     test_renderer3d_path_rr_x8();
+    test_renderer3d_path_nee_direct_light_scalar();
+    test_renderer3d_path_nee_no_double_count_primary_hit();
 }

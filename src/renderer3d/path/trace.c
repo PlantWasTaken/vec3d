@@ -192,7 +192,7 @@ void renderer3d_path_trace(
             break;
         }
 
-        renderer3d_path_bounce(s, p, rng, background);
+        renderer3d_path_bounce(s, p, rng, background, depth);
 
         if (depth >= PATH_RR_START_DEPTH) {
             renderer3d_path_russian_roulette(p, rng);
@@ -218,7 +218,7 @@ void renderer3d_path_trace_x8(
             break;
         }
 
-        renderer3d_path_bounce_x8(s, p, rng, background);
+        renderer3d_path_bounce_x8(s, p, rng, background, depth);
 
         if (depth >= PATH_RR_START_DEPTH) {
             renderer3d_path_russian_roulette_x8(p, rng);

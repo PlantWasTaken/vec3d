@@ -122,7 +122,7 @@ int main(void) {
         &camera,
         &output,
         background,
-        128U,
+        512U,
         8U
     );
 

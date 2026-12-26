@@ -75,6 +75,21 @@ float renderer3d_rng_next_float(renderer3d_rng *rng) {
     return (float)(value >> 8) * RNG_FLOAT_SCALE;
 }
 
+float renderer3d_rng_next_float_x8_lane(
+    renderer3d_rngx8 *restrict rng,
+    int lane
+) {
+    renderer3d_rng lane_rng;
+
+    lane_rng.state = rng->state[lane];
+
+    const float value = renderer3d_rng_next_float(&lane_rng);
+
+    rng->state[lane] = lane_rng.state;
+
+    return value;
+}
+
 void renderer3d_rng_seed_x8(
     renderer3d_rngx8 *rng,
     const uint32_t *restrict seeds

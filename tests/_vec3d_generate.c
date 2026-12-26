@@ -850,6 +850,42 @@ static void test_random_on_aabb(void)
     check_vec3dx8(&result, &expected);
 }
 
+static void test_shape_wrappers(void)
+{
+    const vec3d u = {0.25f, 0.50f, 0.75f};
+
+    const sphere3d sphere = {{1.0f, 2.0f, 3.0f}, 2.0f};
+    const vec3d on_sphere = sphere3d_random_on_surface(sphere, u);
+    check_vec3d(on_sphere, vec3d_random_in_sphere_surface_at(sphere.center, sphere.radius, u));
+
+    const disk3d disk = {{0.0f, 1.0f, 0.0f}, {0.0f, 1.0f, 0.0f}, 2.0f};
+    const vec3d on_disk = disk3d_random_on_surface(disk, u);
+    check_vec3d(on_disk, vec3d_random_in_disk_surface_at(disk.center, disk.normal, disk.radius, u));
+
+    const triangle3d tri = {{0,0,0}, {2,0,0}, {0,2,0}};
+    check_vec3d(triangle3d_random_on_surface(tri, u), vec3d_random_on_triangle(tri.a, tri.b, tri.c, u));
+
+    const rectangle3d rect = {{1,2,3}, {2,0,0}, {0,1,0}};
+    check_vec3d(rectangle3d_random_on_surface(rect, u), vec3d_random_in_rectangle(rect.center, rect.u_axis, rect.v_axis, u));
+
+    const capsule3d cap = {{0,0,-1}, {0,0,1}, 0.5f};
+    check_vec3d(capsule3d_random_on_surface(cap, u), vec3d_random_on_capsule(cap.a, cap.b, cap.radius, u));
+
+    const cylinder3d cyl = {{0,0,0}, {0,0,1}, 2.0f, 4.0f};
+    check_vec3d(cylinder3d_random_in_volume(cyl, u), vec3d_random_in_cylinder(cyl.center, cyl.axis, cyl.radius, cyl.height, u));
+    check_vec3d(cylinder3d_random_on_surface(cyl, u), vec3d_random_on_cylinder(cyl.center, cyl.axis, cyl.radius, cyl.height, u));
+
+    const cone3d cone = {{0,0,0}, {0,0,1}, 1.0f, 2.0f};
+    check_vec3d(cone3d_random_on_surface(cone, u), vec3d_random_on_cone(cone.center, cone.axis, cone.radius, cone.height, u));
+
+    const torus3d torus = {{0,0,0}, {0,0,1}, 2.0f, 0.5f};
+    const vec3d on_torus = torus3d_random_on_surface(torus, u);
+    const float radial = sqrtf(on_torus.x * on_torus.x + on_torus.y * on_torus.y);
+    const float ring_dist = sqrtf((radial - torus.radius) * (radial - torus.radius) + on_torus.z * on_torus.z);
+    assert_near(ring_dist, torus.minor_radius);
+}
+
+
 /* Test entrypoint */
 
 void test_generate(void);
@@ -906,4 +942,7 @@ void test_generate(void)
 
     puts("Testing random_on_aabb");
     test_random_on_aabb();
+
+    puts("Testing shape wrapper generation");
+    test_shape_wrappers();
 }

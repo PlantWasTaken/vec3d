@@ -10,16 +10,53 @@
 #include <renderer3d/light/diffuse.h>
 #include <renderer3d/shadow/directional.h>
 
+#include <ray3d/arithmetic.h>
 #include <vec3d/arithmetic.h>
+#include <vec3d/generate.h>
 #include <vec3d/vector.h>
 
+#include <rt2constants.h>
+
 #define PATH_RAY_BIAS 1e-4f
+
+static int renderer3d_path_light_visible(
+    const scene *s,
+    vec3d origin,
+    vec3d target
+) {
+    vec3d to_target = vec3d_sub(target, origin);
+
+    const float distance_sq = vec3d_length_sq(to_target);
+
+    if (distance_sq <= EPSILON * EPSILON) {
+        return 0;
+    }
+
+    const float distance = sqrtf(distance_sq);
+    const vec3d direction = vec3d_scale(to_target, 1.0f / distance);
+
+    const ray3d shadow_ray = {
+        .origin = origin,
+        .direction = direction
+    };
+
+    hit_record shadow_record = {0};
+    shadow_record.t = FLT_MAX;
+
+    if (!scene_intersect_ray(s, shadow_ray, &shadow_record)) {
+        return 0;
+    }
+
+    return fabsf(shadow_record.t - distance) <=
+        (PATH_RAY_BIAS * 4.0f + distance * 1e-4f);
+}
 
 void renderer3d_path_bounce(
     const scene *s,
     path *p,
     renderer3d_rng *rng,
-    color background
+    color background,
+    uint32_t depth
 ) {
     if (!p->active) {
         return;
@@ -37,9 +74,13 @@ void renderer3d_path_bounce(
         return;
     }
 
-    p->radiance.r += p->throughput.r * record.mat.emission.r;
-    p->radiance.g += p->throughput.g * record.mat.emission.g;
-    p->radiance.b += p->throughput.b * record.mat.emission.b;
+    /* Add hit emission only on primary rays to avoid double-counting
+     * when direct light sampling (NEE) is enabled. */
+    if (depth == 0U) {
+        p->radiance.r += p->throughput.r * record.mat.emission.r;
+        p->radiance.g += p->throughput.g * record.mat.emission.g;
+        p->radiance.b += p->throughput.b * record.mat.emission.b;
+    }
 
     if (record.mat.emission.r > 0.0f ||
         record.mat.emission.g > 0.0f ||
@@ -56,7 +97,12 @@ void renderer3d_path_bounce(
 
     normal = vec3d_normalize(normal);
 
-    /* Direct directional lighting. */
+    const vec3d hit_point = vec3d_add(
+        record.point,
+        vec3d_scale(normal, PATH_RAY_BIAS)
+    );
+
+    /* Direct lighting (directional). */
     for (size_t i = 0; i < s->directional_light_count; i++) {
         const directional_light light = s->directional_lights[i];
 
@@ -81,6 +127,76 @@ void renderer3d_path_bounce(
         p->radiance.b += p->throughput.b * direct.b;
     }
 
+    /* Next Event Estimation: sample emissive spheres directly. */
+    for (size_t i = 0; i < s->sphere_count; i++) {
+        const scene_sphere *light = &s->spheres[i];
+        const color emission = light->material.emission;
+
+        if (emission.r <= 0.0f &&
+            emission.g <= 0.0f &&
+            emission.b <= 0.0f) {
+            continue;
+        }
+
+        if (record.object_type == SCENE_OBJECT_SPHERE &&
+            record.object_index == i) {
+            continue;
+        }
+
+        const vec3d random_light = {
+            .x = renderer3d_rng_next_float(rng),
+            .y = renderer3d_rng_next_float(rng),
+            .z = renderer3d_rng_next_float(rng)
+        };
+
+        const vec3d light_point = vec3d_random_in_sphere_surface_at(
+            light->geometry.center,
+            light->geometry.radius,
+            random_light
+        );
+
+        vec3d to_light = vec3d_sub(light_point, hit_point);
+        const float distance_sq = vec3d_length_sq(to_light);
+
+        if (distance_sq <= EPSILON * EPSILON) {
+            continue;
+        }
+
+        const float distance = sqrtf(distance_sq);
+        const vec3d wi = vec3d_scale(to_light, 1.0f / distance);
+
+        const float cos_theta = vec3d_dot(normal, wi);
+
+        if (cos_theta <= 0.0f) {
+            continue;
+        }
+
+        const vec3d light_normal = vec3d_normalize(vec3d_sub(
+            light_point,
+            light->geometry.center
+        ));
+
+        float cos_light = -vec3d_dot(light_normal, wi);
+
+        if (cos_light <= 0.0f) {
+            continue;
+        }
+
+        if (!renderer3d_path_light_visible(s, hit_point, light_point)) {
+            continue;
+        }
+
+        const float area =
+            4.0f * PI * light->geometry.radius * light->geometry.radius;
+        const float pdf = distance_sq / (cos_light * area);
+        const float brdf = 1.0f / PI;
+        const float weight = brdf * cos_theta / pdf;
+
+        p->radiance.r += p->throughput.r * record.mat.albedo.r * emission.r * weight;
+        p->radiance.g += p->throughput.g * record.mat.albedo.g * emission.g * weight;
+        p->radiance.b += p->throughput.b * record.mat.albedo.b * emission.b * weight;
+    }
+
     const vec3d random = {
         .x = renderer3d_rng_next_float(rng),
         .y = renderer3d_rng_next_float(rng),
@@ -100,10 +216,7 @@ void renderer3d_path_bounce(
     p->throughput.g *= attenuation.g;
     p->throughput.b *= attenuation.b;
 
-    p->ray.origin = vec3d_add(
-        record.point,
-        vec3d_scale(normal, PATH_RAY_BIAS)
-    );
+    p->ray.origin = hit_point;
 
     p->ray.direction = direction;
 }
@@ -112,7 +225,8 @@ void renderer3d_path_bounce_x8(
     const scene *s,
     pathx8 *p,
     renderer3d_rngx8 *rng,
-    color background
+    color background,
+    uint32_t depth
 ) {
     hit_recordx8 records;
     scene_intersect_ray_x8(s, &p->rays, &records);
@@ -284,11 +398,27 @@ void renderer3d_path_bounce_x8(
         emissive_mask
     );
 
-    radiance_b = _mm256_blendv_ps(
-        radiance_b,
-        emission_radiance_b,
-        emissive_mask
-    );
+    /* Add hit emission only on primary rays to avoid double-counting
+     * when direct light sampling (NEE) is enabled. */
+    if (depth == 0U) {
+        radiance_r = _mm256_blendv_ps(
+            radiance_r,
+            emission_radiance_r,
+            hit_mask
+        );
+
+        radiance_g = _mm256_blendv_ps(
+            radiance_g,
+            emission_radiance_g,
+            hit_mask
+        );
+
+        radiance_b = _mm256_blendv_ps(
+            radiance_b,
+            emission_radiance_b,
+            hit_mask
+        );
+    }
 
     vec3dx8_dot(&p->rays.direction, &records.normal, dot);
 
@@ -463,6 +593,98 @@ void renderer3d_path_bounce_x8(
     _mm256_storeu_ps(p->radiance.r, radiance_r);
     _mm256_storeu_ps(p->radiance.g, radiance_g);
     _mm256_storeu_ps(p->radiance.b, radiance_b);
+
+    /* Next Event Estimation (scalar lane loop for now, keeps x8 state/masks). */
+    for (size_t i = 0; i < s->sphere_count; i++) {
+        const scene_sphere *light = &s->spheres[i];
+        const color emission = light->material.emission;
+
+        if (emission.r <= 0.0f &&
+            emission.g <= 0.0f &&
+            emission.b <= 0.0f) {
+            continue;
+        }
+
+        for (int lane = 0; lane < 8; lane++) {
+            if (!p->active[lane] || !records.hit[lane]) {
+                continue;
+            }
+
+            if (records.mat[lane].emission.r > 0.0f ||
+                records.mat[lane].emission.g > 0.0f ||
+                records.mat[lane].emission.b > 0.0f) {
+                continue;
+            }
+
+            if (records.object_type[lane] == SCENE_OBJECT_SPHERE &&
+                records.object_index[lane] == i) {
+                continue;
+            }
+
+            const vec3d hit_point = {
+                .x = records.point.x[lane] + normal.x[lane] * PATH_RAY_BIAS,
+                .y = records.point.y[lane] + normal.y[lane] * PATH_RAY_BIAS,
+                .z = records.point.z[lane] + normal.z[lane] * PATH_RAY_BIAS
+            };
+
+            const vec3d random_light = {
+                .x = renderer3d_rng_next_float_x8_lane(rng, lane),
+                .y = renderer3d_rng_next_float_x8_lane(rng, lane),
+                .z = renderer3d_rng_next_float_x8_lane(rng, lane)
+            };
+
+            const vec3d light_point = vec3d_random_in_sphere_surface_at(
+                light->geometry.center,
+                light->geometry.radius,
+                random_light
+            );
+
+            vec3d to_light = vec3d_sub(light_point, hit_point);
+            const float distance_sq = vec3d_length_sq(to_light);
+
+            if (distance_sq <= EPSILON * EPSILON) {
+                continue;
+            }
+
+            const float distance = sqrtf(distance_sq);
+            const vec3d wi = vec3d_scale(to_light, 1.0f / distance);
+            const vec3d n = {normal.x[lane], normal.y[lane], normal.z[lane]};
+            const float cos_theta = vec3d_dot(n, wi);
+
+            if (cos_theta <= 0.0f) {
+                continue;
+            }
+
+            const vec3d light_normal = vec3d_normalize(vec3d_sub(
+                light_point,
+                light->geometry.center
+            ));
+            const float cos_light = -vec3d_dot(light_normal, wi);
+
+            if (cos_light <= 0.0f) {
+                continue;
+            }
+
+            if (!renderer3d_path_light_visible(s, hit_point, light_point)) {
+                continue;
+            }
+
+            const float area =
+                4.0f * PI * light->geometry.radius * light->geometry.radius;
+            const float pdf = distance_sq / (cos_light * area);
+            const float brdf = 1.0f / PI;
+            const float weight = brdf * cos_theta / pdf;
+
+            p->radiance.r[lane] += p->throughput.r[lane] * records.mat[lane].albedo.r * emission.r * weight;
+            p->radiance.g[lane] += p->throughput.g[lane] * records.mat[lane].albedo.g * emission.g * weight;
+            p->radiance.b[lane] += p->throughput.b[lane] * records.mat[lane].albedo.b * emission.b * weight;
+        }
+    }
+
+    /* reload radiance after scalar NEE lane updates */
+    radiance_r = _mm256_loadu_ps(p->radiance.r);
+    radiance_g = _mm256_loadu_ps(p->radiance.g);
+    radiance_b = _mm256_loadu_ps(p->radiance.b);
 
     // Advance RNG only for paths that will scatter.
     __m256i rng_state_before;
