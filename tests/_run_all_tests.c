@@ -1,4 +1,4 @@
-#include <stdio.h>
+﻿#include <stdio.h>
 
 void test_arithmetic(void);
 void test_vector(void);
@@ -18,6 +18,8 @@ void test_renderer3d_path(void);
 void test_renderer3d_render_path(void);
 void test_renderer3d_shadow_directional(void);
 void test_renderer3d_sampling_antialiasing(void);
+void test_geometry3d_new_shapes(void);
+void test_scene_intersect_new_shapes(void);
 void test_renderer3d_coverage(void);
 
 int main(void)
@@ -31,10 +33,12 @@ int main(void)
     test_generate();
     test_geometry3d_sphere();
     test_geometry3d_plane();
+    test_geometry3d_new_shapes();
     test_camera3d_camera();
     test_camera3d_generate_rays();
     test_camera3d_comprehensive();
-    test_scene_intersect();
+    test_scene_intersect();
+    test_scene_intersect_new_shapes();
     test_renderer3d_random();
     test_renderer3d_path();
     test_renderer3d_render_path();

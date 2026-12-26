@@ -13,6 +13,13 @@ int scene_intersect_ray(
 
     scene_intersect_spheres(s, ray, record);
     scene_intersect_planes(s, ray, record);
+    scene_intersect_disks(s, ray, record);
+    scene_intersect_rectangles(s, ray, record);
+    scene_intersect_triangles(s, ray, record);
+    scene_intersect_cylinders(s, ray, record);
+    scene_intersect_cones(s, ray, record);
+    scene_intersect_capsules(s, ray, record);
+    scene_intersect_tori(s, ray, record);
 
     return record->hit;
 }
@@ -31,4 +38,11 @@ void scene_intersect_ray_x8(
 
     scene_intersect_spheres_x8(s, rays, records);
     scene_intersect_planes_x8(s, rays, records);
+    scene_intersect_disks_x8(s, rays, records);
+    scene_intersect_rectangles_x8(s, rays, records);
+    scene_intersect_triangles_x8(s, rays, records);
+    scene_intersect_cylinders_x8(s, rays, records);
+    scene_intersect_cones_x8(s, rays, records);
+    scene_intersect_capsules_x8(s, rays, records);
+    scene_intersect_tori_x8(s, rays, records);
 }

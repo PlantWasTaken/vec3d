@@ -47,4 +47,88 @@ void scene_intersect_planes_x8(
     hit_recordx8 *restrict records
 );
 
+int scene_intersect_disks(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_disks_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_rectangles(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_rectangles_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_triangles(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_triangles_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_cylinders(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_cylinders_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_cones(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_cones_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_capsules(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_capsules_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_tori(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_tori_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
 #endif

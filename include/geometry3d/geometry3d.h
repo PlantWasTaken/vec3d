@@ -6,4 +6,12 @@
 
 #include <geometry3d/sphere.h>
 #include <geometry3d/intersect/sphere.h>
+
+#include <geometry3d/intersect/disk.h>
+#include <geometry3d/intersect/rectangle.h>
+#include <geometry3d/intersect/triangle.h>
+#include <geometry3d/intersect/cylinder.h>
+#include <geometry3d/intersect/cone.h>
+#include <geometry3d/intersect/capsule.h>
+#include <geometry3d/intersect/torus.h>
 #endif
