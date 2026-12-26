@@ -27,6 +27,7 @@ typedef struct {
     const scene *scene;
     const camera3d *camera;
     image *output;
+    image_guides *guides;
     color background;
     uint32_t sample_count;
     uint32_t max_depth;
@@ -93,6 +94,15 @@ static void renderer3d_render_path_block(
     float accumulated_r[RENDER_PATH_BLOCK_WIDTH] = {0.0f};
     float accumulated_g[RENDER_PATH_BLOCK_WIDTH] = {0.0f};
     float accumulated_b[RENDER_PATH_BLOCK_WIDTH] = {0.0f};
+    float best_guide_distance[RENDER_PATH_BLOCK_WIDTH];
+    vec3d best_guide_normal[RENDER_PATH_BLOCK_WIDTH] = {0};
+    color best_guide_albedo[RENDER_PATH_BLOCK_WIDTH] = {0};
+    float best_guide_depth[RENDER_PATH_BLOCK_WIDTH] = {0.0f};
+    uint8_t best_guide_material_type[RENDER_PATH_BLOCK_WIDTH] = {0U};
+    uint8_t best_guide_valid[RENDER_PATH_BLOCK_WIDTH] = {0U};
+    for (size_t lane = 0U; lane < RENDER_PATH_BLOCK_WIDTH; lane++) {
+        best_guide_distance[lane] = 2.0f;
+    }
 
     for (uint32_t sample = 0U; sample < job->sample_count; sample++) {
         uint32_t sample_indices[RENDER_PATH_BLOCK_WIDTH];
@@ -104,7 +114,13 @@ static void renderer3d_render_path_block(
         }
 
         vec3dx8 offsets;
-        antialiasing_sample_x8(sample_indices, sample_counts, &offsets);
+        antialiasing_sample_blue_noise_x8(
+            sample_indices,
+            sample_counts,
+            x,
+            y,
+            &offsets
+        );
 
         float sample_x[RENDER_PATH_BLOCK_WIDTH];
         float sample_y[RENDER_PATH_BLOCK_WIDTH];
@@ -134,6 +150,10 @@ static void renderer3d_render_path_block(
             paths.radiance.r[lane] = 0.0f;
             paths.radiance.g[lane] = 0.0f;
             paths.radiance.b[lane] = 0.0f;
+            paths.sample_index[lane] = sample_indices[lane];
+            paths.sample_count[lane] = sample_counts[lane];
+            paths.pixel_x[lane] = x[lane];
+            paths.pixel_y[lane] = y[lane];
             paths.active[lane] = 1U;
         }
 
@@ -149,6 +169,30 @@ static void renderer3d_render_path_block(
             accumulated_r[lane] += paths.radiance.r[lane];
             accumulated_g[lane] += paths.radiance.g[lane];
             accumulated_b[lane] += paths.radiance.b[lane];
+
+            if (job->guides != NULL && lane < count) {
+                const float guide_distance =
+                    offsets.x[lane] * offsets.x[lane] +
+                    offsets.y[lane] * offsets.y[lane];
+                if (guide_distance < best_guide_distance[lane]) {
+                    best_guide_distance[lane] = guide_distance;
+                    best_guide_valid[lane] =
+                        paths.primary_hit[lane] != 0U ? 1U : 0U;
+                    best_guide_normal[lane] = (vec3d){
+                        paths.primary_normal.x[lane],
+                        paths.primary_normal.y[lane],
+                        paths.primary_normal.z[lane]
+                    };
+                    best_guide_albedo[lane] = (color){
+                        paths.primary_albedo.r[lane],
+                        paths.primary_albedo.g[lane],
+                        paths.primary_albedo.b[lane]
+                    };
+                    best_guide_depth[lane] = paths.primary_depth[lane];
+                    best_guide_material_type[lane] = (uint8_t)
+                        paths.primary_material_type[lane];
+                }
+            }
         }
     }
 
@@ -162,6 +206,17 @@ static void renderer3d_render_path_block(
         };
 
         image_set_pixel(job->output, x[lane], y[lane], pixel_color);
+
+        if (job->guides != NULL) {
+            const size_t pixel =
+                (size_t)y[lane] * (size_t)job->output->width + x[lane];
+            job->guides->normal[pixel] = best_guide_normal[lane];
+            job->guides->albedo[pixel] = best_guide_albedo[lane];
+            job->guides->depth[pixel] = best_guide_depth[lane];
+            job->guides->material_type[pixel] =
+                best_guide_material_type[lane];
+            job->guides->valid[pixel] = best_guide_valid[lane];
+        }
     }
 }
 
@@ -238,10 +293,11 @@ static void renderer3d_render_thread_join(renderer3d_thread thread)
 }
 #endif
 
-void renderer3d_render_path_threads(
+static void renderer3d_render_path_execute(
     const scene *restrict scene,
     const camera3d *restrict camera,
     image *restrict output,
+    image_guides *restrict guides,
     color background,
     uint32_t sample_count,
     uint32_t max_depth,
@@ -256,6 +312,15 @@ void renderer3d_render_path_threads(
         output->width == 0U ||
         output->height == 0U ||
         sample_count == 0U
+    ) {
+        return;
+    }
+
+    if (
+        guides != NULL &&
+        (!image_guides_is_valid(guides) ||
+         guides->width != output->width ||
+         guides->height != output->height)
     ) {
         return;
     }
@@ -288,6 +353,7 @@ void renderer3d_render_path_threads(
         .scene = scene,
         .camera = camera,
         .output = output,
+        .guides = guides,
         .background = background,
         .sample_count = sample_count,
         .max_depth = max_depth,
@@ -356,6 +422,50 @@ void renderer3d_render_path_threads(
 
     free(workers);
     free(threads);
+}
+
+void renderer3d_render_path_threads(
+    const scene *restrict scene,
+    const camera3d *restrict camera,
+    image *restrict output,
+    color background,
+    uint32_t sample_count,
+    uint32_t max_depth,
+    uint32_t worker_count
+)
+{
+    renderer3d_render_path_execute(
+        scene,
+        camera,
+        output,
+        NULL,
+        background,
+        sample_count,
+        max_depth,
+        worker_count
+    );
+}
+
+void renderer3d_render_path_guided(
+    const scene *restrict scene,
+    const camera3d *restrict camera,
+    image *restrict output,
+    image_guides *restrict guides,
+    color background,
+    uint32_t sample_count,
+    uint32_t max_depth
+)
+{
+    renderer3d_render_path_execute(
+        scene,
+        camera,
+        output,
+        guides,
+        background,
+        sample_count,
+        max_depth,
+        0U
+    );
 }
 
 void renderer3d_render_path(

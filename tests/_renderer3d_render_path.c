@@ -8,6 +8,7 @@
 
 #include <renderer3d/render/render.h>
 #include <renderer3d/image/types.h>
+#include <renderer3d/image/image.h>
 #include <renderer3d/scene/types.h>
 #include <renderer3d/material/types.h>
 
@@ -80,6 +81,48 @@ static void test_renderer3d_render_path_background(void) {
     }
 
     free(output.pixels);
+}
+
+static void test_renderer3d_render_path_guides(void) {
+    puts("Testing path renderer guide capture");
+    scene_sphere sphere = {
+        .geometry = {
+            .center = {0.0f, 0.0f, -100.0f},
+            .radius = 99.0f
+        },
+        .material = {
+            .albedo = {0.3f, 0.6f, 0.9f},
+            .emission = {0.0f, 0.0f, 0.0f},
+            .type = MATERIAL_DIFFUSE,
+            .ior = 1.0f
+        }
+    };
+    const scene s = {.spheres = &sphere, .sphere_count = 1U};
+    camera3d camera = create_test_camera();
+    image output = create_test_image(1U, 1U);
+    image_guides guides = image_guides_create(1U, 1U);
+    assert(image_guides_is_valid(&guides));
+
+    renderer3d_render_path_guided(
+        &s,
+        &camera,
+        &output,
+        &guides,
+        (color){0.0f, 0.0f, 0.0f},
+        4U,
+        1U
+    );
+
+    assert(guides.valid[0] == 1U);
+    assert(guides.material_type[0] == (uint8_t)MATERIAL_DIFFUSE);
+    assert(guides.depth[0] > 0.0f);
+    assert(guides.normal[0].z > 0.8f);
+    assert(fabsf(guides.albedo[0].r - sphere.material.albedo.r) < 1e-6f);
+    assert(fabsf(guides.albedo[0].g - sphere.material.albedo.g) < 1e-6f);
+    assert(fabsf(guides.albedo[0].b - sphere.material.albedo.b) < 1e-6f);
+
+    image_guides_destroy(&guides);
+    image_destroy(&output);
 }
 
 static void test_renderer3d_render_path_emission(void) {
@@ -249,6 +292,7 @@ static void test_renderer3d_render_path_zero_depth(void) {
 void test_renderer3d_render_path(void);
 void test_renderer3d_render_path(void) {
     test_renderer3d_render_path_background();
+    test_renderer3d_render_path_guides();
     test_renderer3d_render_path_emission();
     test_renderer3d_render_path_multiple_samples();
     test_renderer3d_render_path_thread_determinism();

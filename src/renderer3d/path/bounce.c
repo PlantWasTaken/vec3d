@@ -11,6 +11,7 @@
 #include <renderer3d/light/diffuse.h>
 #include <renderer3d/shadow/directional.h>
 #include <renderer3d/path/nee.h>
+#include <renderer3d/sampling/blue_noise.h>
 
 #include <ray3d/arithmetic.h>
 #include <vec3d/arithmetic.h>
@@ -143,14 +144,21 @@ void renderer3d_path_bounce(
         );
     }
 
-    vec3d random = {
-        .x = renderer3d_rng_next_float(rng),
-        .y = renderer3d_rng_next_float(rng),
-        .z = 0.0f
-    };
-
-    if (is_dielectric) {
-        random.z = renderer3d_rng_next_float(rng);
+    vec3d random;
+    if (p->sample_count > 0U) {
+        random = renderer3d_blue_noise_sample3d(
+            p->sample_index,
+            p->sample_count,
+            p->pixel_x,
+            p->pixel_y,
+            depth
+        );
+    } else {
+        random = (vec3d){
+            .x = renderer3d_rng_next_float(rng),
+            .y = renderer3d_rng_next_float(rng),
+            .z = is_dielectric ? renderer3d_rng_next_float(rng) : 0.0f
+        };
     }
 
     color attenuation;
@@ -195,6 +203,41 @@ void renderer3d_path_bounce_x8(
 ) {
     hit_recordx8 records;
     scene_intersect_ray_x8(s, &p->rays, &records);
+
+    if (depth == 0U) {
+        for (int lane = 0; lane < 8; lane++) {
+            p->primary_hit[lane] =
+                p->active[lane] != 0U && records.hit[lane] != 0 ? 1U : 0U;
+            if (p->primary_hit[lane] == 0U) {
+                continue;
+            }
+
+            vec3d normal = {
+                records.normal.x[lane],
+                records.normal.y[lane],
+                records.normal.z[lane]
+            };
+            const vec3d incident = {
+                p->rays.direction.x[lane],
+                p->rays.direction.y[lane],
+                p->rays.direction.z[lane]
+            };
+            if (vec3d_dot(incident, normal) > 0.0f) {
+                normal = vec3d_neg(normal);
+            }
+            normal = vec3d_normalize(normal);
+
+            p->primary_normal.x[lane] = normal.x;
+            p->primary_normal.y[lane] = normal.y;
+            p->primary_normal.z[lane] = normal.z;
+            p->primary_albedo.r[lane] = records.mat[lane].albedo.r;
+            p->primary_albedo.g[lane] = records.mat[lane].albedo.g;
+            p->primary_albedo.b[lane] = records.mat[lane].albedo.b;
+            p->primary_depth[lane] = records.t[lane];
+            p->primary_material_type[lane] =
+                (uint32_t)records.mat[lane].type;
+        }
+    }
 
     float active[8];
     float hit[8];
@@ -718,13 +761,12 @@ void renderer3d_path_bounce_x8(
     radiance_g = _mm256_loadu_ps(p->radiance.g);
     radiance_b = _mm256_loadu_ps(p->radiance.b);
 
-    // Advance RNG only for paths that will scatter.
-    // Diffuse lanes consume 2 floats (x,y). Dielectric lanes consume 3 (x,y,z).
+    /* Blue-noise sample dimensions drive per-pixel BSDF choices. Legacy
+     * callers without sample metadata continue to use the scalar RNG stream. */
     __m256i rng_state_before;
     memcpy(&rng_state_before, rng->state, sizeof(rng_state_before));
 
     vec3dx8 random;
-
     renderer3d_rng_next_float_x8(rng, random.x);
     renderer3d_rng_next_float_x8(rng, random.y);
 
@@ -736,22 +778,85 @@ void renderer3d_path_bounce_x8(
     __m256i rng_state_after_xyz;
     memcpy(&rng_state_after_xyz, rng->state, sizeof(rng_state_after_xyz));
 
-    const __m256 dielectric_scatter_mask = _mm256_and_ps(dielectric_mask, scatter_mask);
-    const __m256i rng_mask_xy = _mm256_castps_si256(scatter_mask);
-    const __m256i rng_mask_xyz = _mm256_castps_si256(dielectric_scatter_mask);
+    uint32_t sample_indices[8];
+    uint32_t sample_counts[8];
+    uint32_t pixel_x[8];
+    uint32_t pixel_y[8];
+    float blue_noise_enabled[8];
+    for (int lane = 0; lane < 8; lane++) {
+        sample_indices[lane] = p->sample_index[lane];
+        sample_counts[lane] = p->sample_count[lane];
+        pixel_x[lane] = p->pixel_x[lane];
+        pixel_y[lane] = p->pixel_y[lane];
+        blue_noise_enabled[lane] =
+            p->sample_count[lane] > 0U ? 1.0f : 0.0f;
+    }
+
+    vec3dx8 blue_noise_random;
+    renderer3d_blue_noise_sample3d_x8(
+        sample_indices,
+        sample_counts,
+        pixel_x,
+        pixel_y,
+        depth,
+        &blue_noise_random
+    );
+
+    const __m256 blue_noise_mask = _mm256_cmp_ps(
+        _mm256_loadu_ps(blue_noise_enabled),
+        zero,
+        _CMP_NEQ_OQ
+    );
+    _mm256_storeu_ps(
+        random.x,
+        _mm256_blendv_ps(
+            _mm256_loadu_ps(random.x),
+            _mm256_loadu_ps(blue_noise_random.x),
+            blue_noise_mask
+        )
+    );
+    _mm256_storeu_ps(
+        random.y,
+        _mm256_blendv_ps(
+            _mm256_loadu_ps(random.y),
+            _mm256_loadu_ps(blue_noise_random.y),
+            blue_noise_mask
+        )
+    );
+    _mm256_storeu_ps(
+        random.z,
+        _mm256_blendv_ps(
+            _mm256_loadu_ps(random.z),
+            _mm256_loadu_ps(blue_noise_random.z),
+            blue_noise_mask
+        )
+    );
+
+    const __m256 legacy_scatter_mask = _mm256_andnot_ps(
+        blue_noise_mask,
+        scatter_mask
+    );
+    const __m256 legacy_dielectric_mask = _mm256_and_ps(
+        dielectric_mask,
+        legacy_scatter_mask
+    );
+    const __m256i legacy_scatter_bits = _mm256_castps_si256(
+        legacy_scatter_mask
+    );
+    const __m256i legacy_dielectric_bits = _mm256_castps_si256(
+        legacy_dielectric_mask
+    );
 
     __m256i rng_state = _mm256_blendv_epi8(
         rng_state_before,
         rng_state_after_xy,
-        rng_mask_xy
+        legacy_scatter_bits
     );
-
     rng_state = _mm256_blendv_epi8(
         rng_state,
         rng_state_after_xyz,
-        rng_mask_xyz
+        legacy_dielectric_bits
     );
-
     memcpy(rng->state, &rng_state, sizeof(rng_state));
 
     vec3dx8 directions;

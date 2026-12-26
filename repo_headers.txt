@@ -87,6 +87,114 @@ typedef struct {
 
 #endif
 ================================================================================
+HEADER: include/geometry3d/aabb.h
+================================================================================
+
+#ifndef GEOMETRY3D_AABB_H
+#define GEOMETRY3D_AABB_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float aabb3d_area(aabb3d shape);
+void aabb3dx8_area(const aabb3dx8 *restrict shape, float r[8]);
+
+float aabb3d_volume(aabb3d shape);
+void aabb3dx8_volume(const aabb3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/annulus.h
+================================================================================
+
+#ifndef GEOMETRY3D_ANNULUS_H
+#define GEOMETRY3D_ANNULUS_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float annulus3d_area(annulus3d shape);
+void annulus3dx8_area(const annulus3dx8 *restrict shape, float r[8]);
+
+float annulus3d_volume(annulus3d shape);
+void annulus3dx8_volume(const annulus3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/capsule.h
+================================================================================
+
+#ifndef GEOMETRY3D_CAPSULE_H
+#define GEOMETRY3D_CAPSULE_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float capsule3d_area(capsule3d shape);
+void capsule3dx8_area(const capsule3dx8 *restrict shape, float r[8]);
+
+float capsule3d_volume(capsule3d shape);
+void capsule3dx8_volume(const capsule3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/cone.h
+================================================================================
+
+#ifndef GEOMETRY3D_CONE_H
+#define GEOMETRY3D_CONE_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float cone3d_area(cone3d shape);
+void cone3dx8_area(const cone3dx8 *restrict shape, float r[8]);
+
+float cone3d_volume(cone3d shape);
+void cone3dx8_volume(const cone3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/cylinder.h
+================================================================================
+
+#ifndef GEOMETRY3D_CYLINDER_H
+#define GEOMETRY3D_CYLINDER_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float cylinder3d_area(cylinder3d shape);
+void cylinder3dx8_area(const cylinder3dx8 *restrict shape, float r[8]);
+
+float cylinder3d_volume(cylinder3d shape);
+void cylinder3dx8_volume(const cylinder3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/disk.h
+================================================================================
+
+#ifndef GEOMETRY3D_DISK_H
+#define GEOMETRY3D_DISK_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float disk3d_area(disk3d shape);
+void disk3dx8_area(const disk3dx8 *restrict shape, float r[8]);
+
+float disk3d_volume(disk3d shape);
+void disk3dx8_volume(const disk3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
 HEADER: include/geometry3d/geometry3d.h
 ================================================================================
 
@@ -98,7 +206,145 @@ HEADER: include/geometry3d/geometry3d.h
 
 #include <geometry3d/sphere.h>
 #include <geometry3d/intersect/sphere.h>
+
+#include <geometry3d/intersect/disk.h>
+#include <geometry3d/intersect/rectangle.h>
+#include <geometry3d/intersect/triangle.h>
+#include <geometry3d/intersect/cylinder.h>
+#include <geometry3d/intersect/cone.h>
+#include <geometry3d/intersect/capsule.h>
+#include <geometry3d/intersect/torus.h>
+#include <geometry3d/intersect/aabb.h>
+#include <geometry3d/intersect/annulus.h>
+#include <geometry3d/intersect/quad.h>
 #endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/aabb.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_AABB_H
+#define GEOMETRY3D_INTERSECT_AABB_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int aabb3d_intersect_ray(aabb3d box, ray3d ray, float *t);
+
+void aabb3dx8_intersect_ray(
+    const aabb3dx8 *restrict box,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/annulus.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_ANNULUS_H
+#define GEOMETRY3D_INTERSECT_ANNULUS_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int annulus3d_intersect_ray(annulus3d annulus, ray3d ray, float *t);
+
+void annulus3dx8_intersect_ray(
+    const annulus3dx8 *restrict annulus,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/capsule.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_CAPSULE_H
+#define GEOMETRY3D_INTERSECT_CAPSULE_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int capsule3d_intersect_ray(capsule3d capsule, ray3d ray, float *t);
+
+void capsule3dx8_intersect_ray(
+    const capsule3dx8 *restrict capsule,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/cone.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_CONE_H
+#define GEOMETRY3D_INTERSECT_CONE_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int cone3d_intersect_ray(cone3d cone, ray3d ray, float *t);
+
+void cone3dx8_intersect_ray(
+    const cone3dx8 *restrict cone,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/cylinder.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_CYLINDER_H
+#define GEOMETRY3D_INTERSECT_CYLINDER_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int cylinder3d_intersect_ray(cylinder3d cylinder, ray3d ray, float *t);
+
+void cylinder3dx8_intersect_ray(
+    const cylinder3dx8 *restrict cylinder,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/disk.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_DISK_H
+#define GEOMETRY3D_INTERSECT_DISK_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int disk3d_intersect_ray(disk3d disk, ray3d ray, float *t);
+
+void disk3dx8_intersect_ray(
+    const disk3dx8 *restrict disk,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
 ================================================================================
 HEADER: include/geometry3d/intersect/intersect3d.h
 ================================================================================
@@ -132,6 +378,48 @@ void plane3dx8_intersect_ray(
 
 #endif
 ================================================================================
+HEADER: include/geometry3d/intersect/quad.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_QUAD_H
+#define GEOMETRY3D_INTERSECT_QUAD_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int quad3d_intersect_ray(quad3d quad, ray3d ray, float *t);
+
+void quad3dx8_intersect_ray(
+    const quad3dx8 *restrict quad,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/rectangle.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_RECTANGLE_H
+#define GEOMETRY3D_INTERSECT_RECTANGLE_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int rectangle3d_intersect_ray(rectangle3d rectangle, ray3d ray, float *t);
+
+void rectangle3dx8_intersect_ray(
+    const rectangle3dx8 *restrict rectangle,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
 HEADER: include/geometry3d/intersect/sphere.h
 ================================================================================
 
@@ -153,6 +441,48 @@ void sphere3dx8_intersect_ray(
 );
 
 #endif
+================================================================================
+HEADER: include/geometry3d/intersect/torus.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_TORUS_H
+#define GEOMETRY3D_INTERSECT_TORUS_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int torus3d_intersect_ray(torus3d torus, ray3d ray, float *t);
+
+void torus3dx8_intersect_ray(
+    const torus3dx8 *restrict torus,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/intersect/triangle.h
+================================================================================
+
+#ifndef GEOMETRY3D_INTERSECT_TRIANGLE_H
+#define GEOMETRY3D_INTERSECT_TRIANGLE_H
+
+#include <geometry3d/types.h>
+#include <ray3d/types.h>
+
+int triangle3d_intersect_ray(triangle3d triangle, ray3d ray, float *t);
+
+void triangle3dx8_intersect_ray(
+    const triangle3dx8 *restrict triangle,
+    const ray3dx8 *restrict ray,
+    int *restrict hit,
+    float *restrict t
+);
+
+#endif
+
 ================================================================================
 HEADER: include/geometry3d/plane.h
 ================================================================================
@@ -216,6 +546,43 @@ void plane3dx8_contains_point(
 );
 
 #endif
+
+================================================================================
+HEADER: include/geometry3d/quad.h
+================================================================================
+
+#ifndef GEOMETRY3D_QUAD_H
+#define GEOMETRY3D_QUAD_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float quad3d_area(quad3d shape);
+void quad3dx8_area(const quad3dx8 *restrict shape, float r[8]);
+
+float quad3d_volume(quad3d shape);
+void quad3dx8_volume(const quad3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/rectangle.h
+================================================================================
+
+#ifndef GEOMETRY3D_RECTANGLE_H
+#define GEOMETRY3D_RECTANGLE_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float rectangle3d_area(rectangle3d shape);
+void rectangle3dx8_area(const rectangle3dx8 *restrict shape, float r[8]);
+
+float rectangle3d_volume(rectangle3d shape);
+void rectangle3dx8_volume(const rectangle3dx8 *restrict shape, float r[8]);
+
+#endif
+
 ================================================================================
 HEADER: include/geometry3d/sphere.h
 ================================================================================
@@ -284,6 +651,42 @@ void sphere3dx8_surface_normal_at(
 
 #endif
 ================================================================================
+HEADER: include/geometry3d/torus.h
+================================================================================
+
+#ifndef GEOMETRY3D_TORUS_H
+#define GEOMETRY3D_TORUS_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float torus3d_area(torus3d shape);
+void torus3dx8_area(const torus3dx8 *restrict shape, float r[8]);
+
+float torus3d_volume(torus3d shape);
+void torus3dx8_volume(const torus3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
+HEADER: include/geometry3d/triangle.h
+================================================================================
+
+#ifndef GEOMETRY3D_TRIANGLE_H
+#define GEOMETRY3D_TRIANGLE_H
+
+#include <geometry3d/types.h>
+#include <vec3d/types.h>
+
+float triangle3d_area(triangle3d shape);
+void triangle3dx8_area(const triangle3dx8 *restrict shape, float r[8]);
+
+float triangle3d_volume(triangle3d shape);
+void triangle3dx8_volume(const triangle3dx8 *restrict shape, float r[8]);
+
+#endif
+
+================================================================================
 HEADER: include/geometry3d/types.h
 ================================================================================
 
@@ -321,6 +724,122 @@ typedef struct {
     vec3dx8 center;
     float radius[8];
 } sphere3dx8;
+
+typedef struct {
+    vec3d center;
+    vec3d normal;
+    float radius;
+} disk3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 normal;
+    float radius[8];
+} disk3dx8;
+
+typedef struct {
+    vec3d center;
+    vec3d normal;
+    float inner_radius;
+    float outer_radius;
+} annulus3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 normal;
+    float inner_radius[8];
+    float outer_radius[8];
+} annulus3dx8;
+
+typedef struct {
+    vec3d corner;
+    vec3d u_axis;
+    vec3d v_axis;
+} quad3d;
+
+typedef struct {
+    vec3dx8 corner;
+    vec3dx8 u_axis;
+    vec3dx8 v_axis;
+} quad3dx8;
+
+typedef struct {
+    vec3d center;
+    vec3d u_axis;
+    vec3d v_axis;
+} rectangle3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 u_axis;
+    vec3dx8 v_axis;
+} rectangle3dx8;
+
+typedef struct {
+    vec3d a;
+    vec3d b;
+    vec3d c;
+} triangle3d;
+
+typedef struct {
+    vec3dx8 a;
+    vec3dx8 b;
+    vec3dx8 c;
+} triangle3dx8;
+
+typedef struct {
+    vec3d center;
+    vec3d axis;
+    float radius;
+    float height;
+} cylinder3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 axis;
+    float radius[8];
+    float height[8];
+} cylinder3dx8;
+
+typedef struct {
+    vec3d center;
+    vec3d axis;
+    float radius;
+    float height;
+} cone3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 axis;
+    float radius[8];
+    float height[8];
+} cone3dx8;
+
+typedef struct {
+    vec3d a;
+    vec3d b;
+    float radius;
+} capsule3d;
+
+typedef struct {
+    vec3dx8 a;
+    vec3dx8 b;
+    float radius[8];
+} capsule3dx8;
+
+typedef struct {
+    vec3d center;
+    vec3d axis;
+    float radius;
+    float minor_radius;
+} torus3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 axis;
+    float radius[8];
+    float minor_radius[8];
+} torus3dx8;
 
 #endif
 ================================================================================
@@ -458,7 +977,17 @@ HEADER: include/renderer3d/hit/types.h
 
 typedef enum {
     SCENE_OBJECT_SPHERE,
-    SCENE_OBJECT_PLANE
+    SCENE_OBJECT_PLANE,
+    SCENE_OBJECT_DISK,
+    SCENE_OBJECT_RECTANGLE,
+    SCENE_OBJECT_TRIANGLE,
+    SCENE_OBJECT_CYLINDER,
+    SCENE_OBJECT_CONE,
+    SCENE_OBJECT_CAPSULE,
+    SCENE_OBJECT_TORUS,
+    SCENE_OBJECT_AABB,
+    SCENE_OBJECT_ANNULUS,
+    SCENE_OBJECT_QUAD
 } scene_object_type;
 
 typedef struct {
@@ -503,6 +1032,7 @@ void image_set_pixel(
 );
 
 int image_write_ppm(const image *im, const char *filename);
+int image_denoise_atrous(image *im, float color_sigma);
 
 #endif
 ================================================================================
@@ -630,8 +1160,42 @@ HEADER: include/renderer3d/material/material.h
 #define RENDERER3D_MATERIAL_H
 
 #include <renderer3d/material/types.h>
+#include <renderer3d/material/albedo.h>
+#include <renderer3d/material/scatter.h>
 
 #endif
+================================================================================
+HEADER: include/renderer3d/material/scatter.h
+================================================================================
+
+#ifndef RENDERER3D_MATERIAL_SCATTER_H
+#define RENDERER3D_MATERIAL_SCATTER_H
+
+#include <renderer3d/material/types.h>
+#include <renderer3d/image/types.h>
+#include <vec3d/types.h>
+
+int material_is_dielectric(material m);
+
+vec3d material_scatter(
+    material m,
+    vec3d incident,
+    vec3d normal,
+    vec3d random,
+    color *attenuation
+);
+
+void material_scatter_x8(
+    const material *restrict materials,
+    const vec3dx8 *restrict incident,
+    const vec3dx8 *restrict normals,
+    const vec3dx8 *restrict random,
+    vec3dx8 *restrict directions,
+    colorx8 *restrict attenuation
+);
+
+#endif
+
 ================================================================================
 HEADER: include/renderer3d/material/types.h
 ================================================================================
@@ -641,17 +1205,222 @@ HEADER: include/renderer3d/material/types.h
 
 #include <renderer3d/image/types.h>
 
+typedef enum {
+    MATERIAL_DIFFUSE = 0,
+    MATERIAL_DIELECTRIC = 1
+} material_type;
+
 typedef struct {
     color albedo;
+    color emission;
+    material_type type;
+    float ior;
 } material;
+
+#endif
+
+================================================================================
+HEADER: include/renderer3d/path/bounce.h
+================================================================================
+
+#ifndef RENDERER3D_PATH_BOUNCE_H
+#define RENDERER3D_PATH_BOUNCE_H
+
+#include <renderer3d/path/types.h>
+#include <renderer3d/random/types.h>
+#include <renderer3d/scene/types.h>
+#include <renderer3d/image/types.h>
+
+void renderer3d_path_bounce(
+    const scene *s,
+    path *p,
+    renderer3d_rng *rng,
+    color background,
+    uint32_t depth
+);
+
+void renderer3d_path_bounce_x8(
+    const scene *s,
+    pathx8 *p,
+    renderer3d_rngx8 *rng,
+    color background,
+    uint32_t depth
+);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/path/nee.h
+================================================================================
+
+#ifndef RENDERER3D_PATH_NEE_H
+#define RENDERER3D_PATH_NEE_H
+
+#include <renderer3d/scene/types.h>
+#include <renderer3d/hit/types.h>
+#include <renderer3d/random/types.h>
+#include <renderer3d/image/types.h>
+#include <renderer3d/path/types.h>
+#include <vec3d/types.h>
+
+void renderer3d_path_nee_spheres(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_disks(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_annuli(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_rectangles(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_quads(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_triangles(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_cylinders(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_cones(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_capsules(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_tori(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+void renderer3d_path_nee_aabbs(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+
+void renderer3d_path_nee_all(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
+
+float renderer3d_path_mis_weight(float sampled_pdf, float other_pdf);
+float renderer3d_path_light_pdf(
+    const scene *s,
+    const hit_record *light_record,
+    vec3d sample_origin
+);
+void renderer3d_path_nee_environment(
+    const scene *s,
+    vec3d hit_point,
+    vec3d normal,
+    path *p,
+    renderer3d_rng *rng,
+    color environment,
+    const material *mat
+);
+
+#endif
+
+================================================================================
+HEADER: include/renderer3d/path/trace.h
+================================================================================
+
+
+#ifndef RENDERER3D_PATH_TRACE_H
+#define RENDERER3D_PATH_TRACE_H
+
+#include <stdint.h>
+
+#include <renderer3d/path/types.h>
+#include <renderer3d/random/types.h>
+#include <renderer3d/scene/types.h>
+#include <renderer3d/image/types.h>
+
+void renderer3d_path_trace(
+    const scene *s,
+    path *p,
+    renderer3d_rng *rng,
+    color background,
+    uint32_t max_depth
+);
+
+void renderer3d_path_trace_x8(
+    const scene *s,
+    pathx8 *p,
+    renderer3d_rngx8 *rng,
+    color background,
+    uint32_t max_depth
+);
+
+#endif
+
+================================================================================
+HEADER: include/renderer3d/path/types.h
+================================================================================
+
+#ifndef RENDERER3D_PATH_TYPES_H
+#define RENDERER3D_PATH_TYPES_H
+
+#include <ray3d/types.h>
+#include <renderer3d/image/types.h>
+#include <vec3d/types.h>
+
+#include <stdint.h>
+
+typedef struct {
+    ray3d ray;
+    color throughput;
+    color radiance;
+    vec3d previous_point;
+    float previous_bsdf_pdf;
+    uint32_t previous_delta;
+    uint32_t active;
+} path;
+
+typedef struct {
+    ray3dx8 rays;
+    colorx8 throughput;
+    colorx8 radiance;
+    vec3dx8 previous_point;
+    float previous_bsdf_pdf[8];
+    uint32_t previous_delta[8];
+    uint32_t active[8];
+} pathx8;
+
+#endif
+================================================================================
+HEADER: include/renderer3d/random/random.h
+================================================================================
+
+#ifndef RENDERER3D_RANDOM_RANDOM_H
+#define RENDERER3D_RANDOM_RANDOM_H
+
+#include <renderer3d/random/types.h>
+
+void renderer3d_rng_seed(renderer3d_rng *rng, uint32_t seed);
+uint32_t renderer3d_rng_next_u32(renderer3d_rng *rng);
+float renderer3d_rng_next_float(renderer3d_rng *rng);
+float renderer3d_rng_next_float_x8_lane(
+    renderer3d_rngx8 *restrict rng,
+    int lane
+);
+
+void renderer3d_rng_seed_x8(
+    renderer3d_rngx8 *rng,
+    const uint32_t *restrict seeds
+);
+
+void renderer3d_rng_next_float_x8(
+    renderer3d_rngx8 *restrict rng,
+    float *restrict output
+);
+
+void renderer3d_rng_next_u32_x8(
+    renderer3d_rngx8 *restrict rng,
+    uint32_t *restrict output
+);
+
+#endif
+================================================================================
+HEADER: include/renderer3d/random/types.h
+================================================================================
+
+#ifndef RENDERER3D_RANDOM_TYPES_H
+#define RENDERER3D_RANDOM_TYPES_H
+
+#include <stdint.h>
+
+typedef struct {
+    uint32_t state;
+} renderer3d_rng;
+
+typedef struct {
+    uint32_t state[8];
+} renderer3d_rngx8;
 
 #endif
 ================================================================================
 HEADER: include/renderer3d/render/render.h
 ================================================================================
 
+
 #ifndef RENDERER3D_RENDER_H
 #define RENDERER3D_RENDER_H
+
+#include <stdint.h>
 
 #include <renderer3d/image/types.h>
 #include <renderer3d/scene/types.h>
@@ -666,7 +1435,28 @@ void renderer3d_render(
     uint32_t sample_count
 );
 
+void renderer3d_render_path(
+    const scene *restrict scene,
+    const camera3d *restrict camera,
+    image *restrict output,
+    color background,
+    uint32_t sample_count,
+    uint32_t max_depth
+);
+
+/* worker_count == 0 selects a count based on the available processors. */
+void renderer3d_render_path_threads(
+    const scene *restrict scene,
+    const camera3d *restrict camera,
+    image *restrict output,
+    color background,
+    uint32_t sample_count,
+    uint32_t max_depth,
+    uint32_t worker_count
+);
+
 #endif
+
 ================================================================================
 HEADER: include/renderer3d/sampling/antialiasing.h
 ================================================================================
@@ -742,7 +1532,128 @@ void scene_intersect_planes_x8(
     hit_recordx8 *restrict records
 );
 
+int scene_intersect_disks(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_disks_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_rectangles(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_rectangles_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_triangles(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_triangles_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_cylinders(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_cylinders_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_cones(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_cones_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_capsules(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_capsules_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_tori(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_tori_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_aabbs(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_aabbs_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_annuli(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_annuli_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_quads(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_quads_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
 #endif
+
 ================================================================================
 HEADER: include/renderer3d/scene/scene.h
 ================================================================================
@@ -757,10 +1668,21 @@ void scene_destroy(scene *s);
 
 int scene_add_sphere(scene *s, sphere3d geometry, material material);
 int scene_add_plane(scene *s, plane3d geometry, material material);
+int scene_add_disk(scene *s, disk3d geometry, material material);
+int scene_add_rectangle(scene *s, rectangle3d geometry, material material);
+int scene_add_triangle(scene *s, triangle3d geometry, material material);
+int scene_add_cylinder(scene *s, cylinder3d geometry, material material);
+int scene_add_cone(scene *s, cone3d geometry, material material);
+int scene_add_capsule(scene *s, capsule3d geometry, material material);
+int scene_add_torus(scene *s, torus3d geometry, material material);
+int scene_add_aabb(scene *s, aabb3d geometry, material material);
+int scene_add_annulus(scene *s, annulus3d geometry, material material);
+int scene_add_quad(scene *s, quad3d geometry, material material);
 
 int scene_add_directional_light(scene *s, directional_light light);
 
 #endif
+
 ================================================================================
 HEADER: include/renderer3d/scene/types.h
 ================================================================================
@@ -785,11 +1707,91 @@ typedef struct {
 } scene_plane;
 
 typedef struct {
+    disk3d geometry;
+    material material;
+} scene_disk;
+
+typedef struct {
+    rectangle3d geometry;
+    material material;
+} scene_rectangle;
+
+typedef struct {
+    triangle3d geometry;
+    material material;
+} scene_triangle;
+
+typedef struct {
+    cylinder3d geometry;
+    material material;
+} scene_cylinder;
+
+typedef struct {
+    cone3d geometry;
+    material material;
+} scene_cone;
+
+typedef struct {
+    capsule3d geometry;
+    material material;
+} scene_capsule;
+
+typedef struct {
+    torus3d geometry;
+    material material;
+} scene_torus;
+
+typedef struct {
+    aabb3d geometry;
+    material material;
+} scene_aabb;
+
+typedef struct {
+    annulus3d geometry;
+    material material;
+} scene_annulus;
+
+typedef struct {
+    quad3d geometry;
+    material material;
+} scene_quad;
+
+typedef struct {
     scene_sphere *spheres;
     size_t sphere_count;
 
     scene_plane *planes;
     size_t plane_count;
+
+    scene_disk *disks;
+    size_t disk_count;
+
+    scene_rectangle *rectangles;
+    size_t rectangle_count;
+
+    scene_triangle *triangles;
+    size_t triangle_count;
+
+    scene_cylinder *cylinders;
+    size_t cylinder_count;
+
+    scene_cone *cones;
+    size_t cone_count;
+
+    scene_capsule *capsules;
+    size_t capsule_count;
+
+    scene_torus *tori;
+    size_t torus_count;
+
+    scene_aabb *aabbs;
+    size_t aabb_count;
+
+    scene_annulus *annuli;
+    size_t annulus_count;
+
+    scene_quad *quads;
+    size_t quad_count;
 
     directional_light *directional_lights;
     size_t directional_light_count;
@@ -923,95 +1925,57 @@ void vec3dx8_random_cosine_hemisphere(const vec3dx8 *restrict n,const vec3dx8 *r
 vec3d vec3d_random_in_cone(vec3d axis, float angle, vec3d u);
 void vec3dx8_random_in_cone( const vec3dx8 *restrict axis, float angle, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-vec3d vec3d_random_on_cone(
-    vec3d center,
-    vec3d axis,
-    float radius,
-    float height,
-    vec3d u
-);
-
-void vec3dx8_random_on_cone(
-    const vec3dx8 *restrict center,
-    const vec3dx8 *restrict axis,
-    float radius,
-    float height,
-    const vec3dx8 *restrict u,
-    vec3dx8 *restrict r
-);
-
-vec3d vec3d_random_in_sphere_surface_at( vec3d center, float radius, vec3d u);
-void vec3dx8_random_in_sphere_surface_at( const vec3dx8 *restrict center, float radius, const vec3dx8 *restrict u, vec3dx8 *restrict r);
-
-vec3d vec3d_random_in_disk_surface_at( vec3d center, vec3d normal, float radius, vec3d u);
-void vec3dx8_random_in_disk_surface_at( const vec3dx8 *restrict center, const vec3dx8 *restrict normal, float radius, const vec3dx8 *restrict u, vec3dx8 *restrict r);
-
-vec3d vec3d_random_on_triangle(vec3d a, vec3d b, vec3d c, vec3d u);
-void vec3dx8_random_on_triangle( const vec3dx8 *restrict a, const vec3dx8 *restrict b, const vec3dx8 *restrict c, const vec3dx8 *restrict u, vec3dx8 *restrict r);
-
 vec3d vec3d_random_on_circle(vec3d normal, vec3d u);
 void vec3dx8_random_on_circle( const vec3dx8 *restrict normal, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-vec3d vec3d_random_in_rectangle( vec3d center, vec3d u_axis, vec3d v_axis, vec3d u);
-void vec3dx8_random_in_rectangle(const vec3dx8 *restrict center,const vec3dx8 *restrict u_axis,const vec3dx8 *restrict v_axis,const vec3dx8 *restrict u,vec3dx8 *restrict r);
+vec3d sphere3d_random_on_surface(sphere3d sphere, vec3d u);
+void sphere3dx8_random_on_surface(const sphere3dx8 *restrict sphere, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-vec3d vec3d_random_on_capsule(vec3d a, vec3d b, float radius, vec3d u);
-void vec3dx8_random_on_capsule(
-    const vec3dx8 *restrict a,
-    const vec3dx8 *restrict b,
-    float radius,
-    const vec3dx8 *restrict u,
-    vec3dx8 *restrict r
-);
+vec3d disk3d_random_on_surface(disk3d disk, vec3d u);
+void disk3dx8_random_on_surface(const disk3dx8 *restrict disk, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-vec3d vec3d_random_in_cylinder(
-    vec3d center,
-    vec3d axis,
-    float radius,
-    float height,
-    vec3d u
-);
+vec3d annulus3d_random_on_surface(annulus3d annulus, vec3d u);
+void annulus3dx8_random_on_surface(const annulus3dx8 *restrict annulus, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-void vec3dx8_random_in_cylinder(
-    const vec3dx8 *restrict center,
-    const vec3dx8 *restrict axis,
-    float radius,
-    float height,
-    const vec3dx8 *restrict u,
-    vec3dx8 *restrict r
-);
+vec3d triangle3d_random_on_surface(triangle3d triangle, vec3d u);
+void triangle3dx8_random_on_surface(const triangle3dx8 *restrict triangle, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-vec3d vec3d_random_on_cylinder(
-    vec3d center,
-    vec3d axis,
-    float radius,
-    float height,
-    vec3d u
-);
+vec3d rectangle3d_random_on_surface(rectangle3d rectangle, vec3d u);
+void rectangle3dx8_random_on_surface(const rectangle3dx8 *restrict rectangle, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-void vec3dx8_random_on_cylinder(
-    const vec3dx8 *restrict center,
-    const vec3dx8 *restrict axis,
-    float radius,
-    float height,
-    const vec3dx8 *restrict u,
-    vec3dx8 *restrict r
-);
+vec3d quad3d_random_on_surface(quad3d quad, vec3d u);
+void quad3dx8_random_on_surface(const quad3dx8 *restrict quad, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
-vec3d aabb3d_random_in_aabb(aabb3d box, vec3d u);
-void aabb3dx8_random_in_aabb(
+vec3d capsule3d_random_on_surface(capsule3d capsule, vec3d u);
+void capsule3dx8_random_on_surface(const capsule3dx8 *restrict capsule, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d cylinder3d_random_in_volume(cylinder3d cylinder, vec3d u);
+void cylinder3dx8_random_in_volume(const cylinder3dx8 *restrict cylinder, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d cylinder3d_random_on_surface(cylinder3d cylinder, vec3d u);
+void cylinder3dx8_random_on_surface(const cylinder3dx8 *restrict cylinder, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d cone3d_random_on_surface(cone3d cone, vec3d u);
+void cone3dx8_random_on_surface(const cone3dx8 *restrict cone, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d torus3d_random_on_surface(torus3d torus, vec3d u);
+void torus3dx8_random_on_surface(const torus3dx8 *restrict torus, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d aabb3d_random_in_volume(aabb3d box, vec3d u);
+void aabb3dx8_random_in_volume(
     const aabb3dx8 *restrict box,
     const vec3dx8 *restrict u,
     vec3dx8 *restrict r
 );
 
-vec3d aabb3d_random_on_aabb(aabb3d box, vec3d u);
-void aabb3dx8_random_on_aabb(
+vec3d aabb3d_random_on_surface(aabb3d box, vec3d u);
+void aabb3dx8_random_on_surface(
     const aabb3dx8 *restrict box,
     const vec3dx8 *restrict u,
     vec3dx8 *restrict r
 );
 #endif
+
 ================================================================================
 HEADER: include/vec3d/rotate.h
 ================================================================================
@@ -1137,6 +2101,36 @@ void vec3dx8_refract_norm(const vec3dx8 *restrict incident,const vec3dx8 *restri
 
 #endif
 ================================================================================
+HEADER: src/renderer3d/path/nee/nee_internal.h
+================================================================================
+
+#ifndef RENDERER3D_PATH_NEE_INTERNAL_H
+#define RENDERER3D_PATH_NEE_INTERNAL_H
+
+#include <renderer3d/path/nee.h>
+#include <rt2constants.h>
+
+int renderer3d_path_light_visible(
+    const scene *s,
+    vec3d origin,
+    vec3d target
+);
+
+void renderer3d_path_nee_apply(
+    const scene *s,
+    vec3d hit_point,
+    vec3d normal,
+    path *p,
+    vec3d light_point,
+    vec3d light_normal,
+    color emission,
+    float area,
+    const material *mat
+);
+
+#endif
+
+================================================================================
 FILE: Makefile
 ================================================================================
 
@@ -1189,6 +2183,8 @@ CFLAGS += -Wdouble-promotion -Wfloat-equal
 CFLAGS += -Werror
 CFLAGS += -O2 -mavx2
 
+LDLIBS = -lm
+
 .PHONY: all test clean
 
 all: $(BUILD_DIR)/main.exe
@@ -1207,11 +2203,11 @@ $(MAIN_OBJ): src/main.c
 
 $(BUILD_DIR)/main.exe: $(ALL_OBJ) $(MAIN_OBJ)
 	mkdir -p $(dir $@)
-	$(CC) $^ -o $@ -lm
+	$(CC) $^ -o $@ $(LDLIBS)
 
 $(BUILD_DIR)/raytracer_test_all.exe: $(ALL_OBJ) $(TEST_OBJ)
 	mkdir -p $(dir $@)
-	$(CC) $^ -o $@ -lm
+	$(CC) $^ -o $@ $(LDLIBS)
 
 test: $(BUILD_DIR)/raytracer_test_all.exe
 	./$(BUILD_DIR)/raytracer_test_all.exe

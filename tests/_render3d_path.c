@@ -7,6 +7,8 @@
 #include <renderer3d/random/random.h>
 #include <renderer3d/path/trace.h>
 #include <renderer3d/path/nee.h>
+#include <renderer3d/material/scatter.h>
+#include <renderer3d/sampling/blue_noise.h>
 
 #include <vec3d/vector.h>
 #include <rt2constants.h>
@@ -109,6 +111,99 @@ static void test_renderer3d_path_scalar_miss(void) {
 
     // A miss must not consume random numbers.
     assert(rng.state == 123U);
+}
+
+static void test_blue_noise_material_bounces_scalar_and_x8(void) {
+    puts("Testing blue-noise material bounces scalar/x8");
+    scene_sphere sphere = {
+        .geometry = {
+            .center = {0.0f, 0.0f, -3.0f},
+            .radius = 1.0f
+        },
+        .material = {
+            .albedo = {0.7f, 0.5f, 0.3f},
+            .emission = {0.0f, 0.0f, 0.0f},
+            .type = MATERIAL_DIFFUSE,
+            .ior = 1.0f
+        }
+    };
+    const scene s = {.spheres = &sphere, .sphere_count = 1U};
+
+    path scalar = {
+        .ray = {
+            .origin = {0.0f, 0.0f, 0.0f},
+            .direction = {0.0f, 0.0f, -1.0f}
+        },
+        .throughput = {1.0f, 1.0f, 1.0f},
+        .sample_index = 7U,
+        .sample_count = 16U,
+        .pixel_x = 11U,
+        .pixel_y = 19U,
+        .active = 1U
+    };
+    const vec3d scalar_random = renderer3d_blue_noise_sample3d(
+        scalar.sample_index,
+        scalar.sample_count,
+        scalar.pixel_x,
+        scalar.pixel_y,
+        0U
+    );
+    color scalar_attenuation;
+    const vec3d scalar_expected = material_scatter(
+        sphere.material,
+        scalar.ray.direction,
+        (vec3d){0.0f, 0.0f, 1.0f},
+        scalar_random,
+        &scalar_attenuation
+    );
+    renderer3d_rng scalar_rng;
+    renderer3d_rng_seed(&scalar_rng, 77U);
+    renderer3d_path_bounce(&s, &scalar, &scalar_rng, (color){0}, 0U);
+    assert_float_near(scalar.ray.direction.x, scalar_expected.x, 1e-6f);
+    assert_float_near(scalar.ray.direction.y, scalar_expected.y, 1e-6f);
+    assert_float_near(scalar.ray.direction.z, scalar_expected.z, 1e-6f);
+    assert(scalar_rng.state == 77U);
+
+    pathx8 lanes = {0};
+    uint32_t seeds[8];
+    for (int lane = 0; lane < 8; lane++) {
+        lanes.rays.direction.z[lane] = -1.0f;
+        lanes.throughput.r[lane] = 1.0f;
+        lanes.throughput.g[lane] = 1.0f;
+        lanes.throughput.b[lane] = 1.0f;
+        lanes.sample_index[lane] = (uint32_t)lane;
+        lanes.sample_count[lane] = 16U;
+        lanes.pixel_x[lane] = (uint32_t)(10 + lane);
+        lanes.pixel_y[lane] = (uint32_t)(20 + lane * 3);
+        lanes.active[lane] = 1U;
+        seeds[lane] = 100U + (uint32_t)lane;
+    }
+
+    renderer3d_rngx8 lane_rng;
+    renderer3d_rng_seed_x8(&lane_rng, seeds);
+    renderer3d_path_bounce_x8(&s, &lanes, &lane_rng, (color){0}, 0U);
+
+    for (int lane = 0; lane < 8; lane++) {
+        const vec3d random = renderer3d_blue_noise_sample3d(
+            lanes.sample_index[lane],
+            lanes.sample_count[lane],
+            lanes.pixel_x[lane],
+            lanes.pixel_y[lane],
+            0U
+        );
+        color attenuation;
+        const vec3d expected = material_scatter(
+            sphere.material,
+            (vec3d){0.0f, 0.0f, -1.0f},
+            (vec3d){0.0f, 0.0f, 1.0f},
+            random,
+            &attenuation
+        );
+        assert_float_near(lanes.rays.direction.x[lane], expected.x, 1e-6f);
+        assert_float_near(lanes.rays.direction.y[lane], expected.y, 1e-6f);
+        assert_float_near(lanes.rays.direction.z[lane], expected.z, 1e-6f);
+        assert(lane_rng.state[lane] == seeds[lane]);
+    }
 }
 
 static void test_environment_mis_weight_scalar_and_x8(void) {
@@ -723,6 +818,7 @@ void test_renderer3d_path(void) {
 
     test_renderer3d_path_scalar_hit();
     test_renderer3d_path_scalar_miss();
+    test_blue_noise_material_bounces_scalar_and_x8();
     test_environment_mis_weight_scalar_and_x8();
     test_renderer3d_path_scalar_inactive();
     test_renderer3d_path_x8_mixed_hits();

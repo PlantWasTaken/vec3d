@@ -78,9 +78,11 @@ void renderer3d_render(
              */
             vec3dx8 offsets;
 
-            antialiasing_sample_x8(
+            antialiasing_sample_blue_noise_x8(
                 sample_indices,
                 sample_counts,
+                x,
+                y,
                 &offsets
             );
 

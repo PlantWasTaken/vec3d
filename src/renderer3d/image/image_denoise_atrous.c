@@ -4,9 +4,10 @@
 #include <string.h>
 
 #include <renderer3d/image/image.h>
+#include <renderer3d/material/types.h>
 
 #define DENOISE_RADIUS 2
-#define DENOISE_PASSES 3U
+#define DENOISE_PASSES 2U
 
 static const float kernel[5] = {
     1.0f / 16.0f,
@@ -33,7 +34,11 @@ static float luminance(color value)
     return 0.2126f * value.r + 0.7152f * value.g + 0.0722f * value.b;
 }
 
-int image_denoise_atrous(image *im, float color_sigma)
+static int image_denoise_atrous_impl(
+    image *im,
+    const image_guides *guides,
+    float color_sigma
+)
 {
     if (
         im == NULL ||
@@ -41,7 +46,11 @@ int image_denoise_atrous(image *im, float color_sigma)
         im->width == 0U ||
         im->height == 0U ||
         !isfinite(color_sigma) ||
-        color_sigma < 1e-6f
+        color_sigma < 1e-6f ||
+        (guides != NULL &&
+         (!image_guides_is_valid(guides) ||
+          guides->width != im->width ||
+          guides->height != im->height))
     ) {
         return 0;
     }
@@ -76,6 +85,14 @@ int image_denoise_atrous(image *im, float color_sigma)
             for (size_t x = 0U; x < width; x++) {
                 const size_t center_index = y * width + x;
                 const color center = source[center_index];
+                if (
+                    guides != NULL &&
+                    guides->valid[center_index] != 0U &&
+                    guides->material_type[center_index] == MATERIAL_DIELECTRIC
+                ) {
+                    destination[center_index] = center;
+                    continue;
+                }
                 const float center_luma = fmaxf(luminance(center), 0.0f);
                 float weighted_r = 0.0f;
                 float weighted_g = 0.0f;
@@ -106,10 +123,82 @@ int image_denoise_atrous(image *im, float color_sigma)
                         const float edge_weight = expf(
                             -color_distance_sq * inverse_two_sigma_sq
                         );
+                        float guide_weight = 1.0f;
+
+                        if (guides != NULL) {
+                            const size_t sample_index = sample_y * width + sample_x;
+                            const int center_valid =
+                                guides->valid[center_index] != 0U;
+                            const int sample_valid =
+                                guides->valid[sample_index] != 0U;
+
+                            if (
+                                center_valid != sample_valid ||
+                                (center_valid &&
+                                 guides->material_type[center_index] !=
+                                     guides->material_type[sample_index])
+                            ) {
+                                guide_weight = 0.0f;
+                            } else if (center_valid) {
+                                const vec3d center_normal =
+                                    guides->normal[center_index];
+                                const vec3d sample_normal =
+                                    guides->normal[sample_index];
+                                float normal_dot =
+                                    center_normal.x * sample_normal.x +
+                                    center_normal.y * sample_normal.y +
+                                    center_normal.z * sample_normal.z;
+                                if (normal_dot < 0.0f) {
+                                    normal_dot = 0.0f;
+                                } else if (normal_dot > 1.0f) {
+                                    normal_dot = 1.0f;
+                                }
+                                const float normal_error = 1.0f - normal_dot;
+                                const float normal_weight = expf(
+                                    -(normal_error * normal_error) /
+                                    (2.0f * 0.16f * 0.16f)
+                                );
+
+                                const color center_albedo =
+                                    guides->albedo[center_index];
+                                const color sample_albedo =
+                                    guides->albedo[sample_index];
+                                const float ar =
+                                    sample_albedo.r - center_albedo.r;
+                                const float ag =
+                                    sample_albedo.g - center_albedo.g;
+                                const float ab =
+                                    sample_albedo.b - center_albedo.b;
+                                const float albedo_distance_sq =
+                                    ar * ar + ag * ag + ab * ab;
+                                const float albedo_weight = expf(
+                                    -albedo_distance_sq /
+                                    (2.0f * 0.16f * 0.16f)
+                                );
+
+                                const float center_depth =
+                                    guides->depth[center_index];
+                                const float sample_depth =
+                                    guides->depth[sample_index];
+                                const float depth_scale =
+                                    1.0f + fminf(center_depth, sample_depth);
+                                const float relative_depth =
+                                    fabsf(sample_depth - center_depth) /
+                                    depth_scale;
+                                const float depth_weight = expf(
+                                    -(relative_depth * relative_depth) /
+                                    (2.0f * 0.08f * 0.08f)
+                                );
+                                guide_weight =
+                                    normal_weight * albedo_weight * depth_weight;
+                            }
+                        }
+
                         const float spatial_weight =
                             kernel[dy + DENOISE_RADIUS] *
                             kernel[dx + DENOISE_RADIUS];
-                        const float weight = spatial_weight * edge_weight;
+                        const float weight =
+                            spatial_weight * edge_weight * guide_weight;
 
                         weighted_r += sample.r * weight;
                         weighted_g += sample.g * weight;
@@ -136,4 +225,18 @@ int image_denoise_atrous(image *im, float color_sigma)
     free(source);
     free(destination);
     return 1;
+}
+
+int image_denoise_atrous(image *im, float color_sigma)
+{
+    return image_denoise_atrous_impl(im, NULL, color_sigma);
+}
+
+int image_denoise_atrous_guided(
+    image *im,
+    const image_guides *guides,
+    float color_sigma
+)
+{
+    return image_denoise_atrous_impl(im, guides, color_sigma);
 }
