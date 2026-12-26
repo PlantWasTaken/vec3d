@@ -17,6 +17,8 @@ void test_renderer3d_random(void);
 void test_renderer3d_path(void);
 void test_renderer3d_render_path(void);
 void test_renderer3d_shadow_directional(void);
+void test_renderer3d_sampling_antialiasing(void);
+void test_renderer3d_coverage(void);
 
 int main(void)
 {
@@ -37,6 +39,8 @@ int main(void)
     test_renderer3d_path();
     test_renderer3d_render_path();
     test_renderer3d_shadow_directional();
+    test_renderer3d_sampling_antialiasing();
+    test_renderer3d_coverage();
 
     printf("All tests complete!\n");
     return 0;
