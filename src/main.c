@@ -10,209 +10,192 @@
 #include <renderer3d/scene/scene.h>
 #include <camera3d/camera.h>
 
+static const material MAT_RED     = { .albedo = { 0.82f, 0.12f, 0.10f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_GREEN   = { .albedo = { 0.14f, 0.72f, 0.20f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_BLUE    = { .albedo = { 0.12f, 0.28f, 0.88f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_YELLOW  = { .albedo = { 0.92f, 0.78f, 0.12f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_CYAN    = { .albedo = { 0.10f, 0.80f, 0.85f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_MAGENTA = { .albedo = { 0.85f, 0.20f, 0.75f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_ORANGE  = { .albedo = { 0.95f, 0.45f, 0.10f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_PURPLE  = { .albedo = { 0.45f, 0.20f, 0.85f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_TEAL    = { .albedo = { 0.16f, 0.68f, 0.56f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_PINK    = { .albedo = { 0.90f, 0.58f, 0.68f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_LIME    = { .albedo = { 0.62f, 0.90f, 0.20f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_GREY    = { .albedo = { 0.72f, 0.72f, 0.72f }, .emission = { 0.0f, 0.0f, 0.0f } };
+static const material MAT_WHITE   = { .albedo = { 0.88f, 0.88f, 0.86f }, .emission = { 0.0f, 0.0f, 0.0f } };
+
+static const material MAT_LIGHT_WARM = { .albedo = { 0.0f, 0.0f, 0.0f }, .emission = { 8.0f, 6.5f, 4.5f } };
+static const material MAT_LIGHT_COOL = { .albedo = { 0.0f, 0.0f, 0.0f }, .emission = { 1.5f, 4.5f, 9.0f } };
+
 int main(void) {
-    const uint32_t width = 800U;
-    const uint32_t height = 600U;
+    const uint32_t width = 960U;
+    const uint32_t height = 540U;
 
     scene world = scene_create();
 
-    /* Materials */
-    const material red = {
-        .albedo = { .r = 0.85f, .g = 0.12f, .b = 0.10f }
-    };
-
-    const material green = {
-        .albedo = { .r = 0.12f, .g = 0.75f, .b = 0.20f }
-    };
-
-    const material blue = {
-        .albedo = { .r = 0.10f, .g = 0.25f, .b = 0.90f }
-    };
-
-    const material yellow = {
-        .albedo = { .r = 0.92f, .g = 0.78f, .b = 0.12f }
-    };
-
-    const material cyan = {
-        .albedo = { .r = 0.10f, .g = 0.80f, .b = 0.85f }
-    };
-
-    const material magenta = {
-        .albedo = { .r = 0.85f, .g = 0.20f, .b = 0.75f }
-    };
-
-    const material orange = {
-        .albedo = { .r = 0.95f, .g = 0.45f, .b = 0.10f }
-    };
-
-    const material purple = {
-        .albedo = { .r = 0.45f, .g = 0.20f, .b = 0.85f }
-    };
-
-    const material teal = {
-        .albedo = { .r = 0.15f, .g = 0.70f, .b = 0.55f }
-    };
-
-    const material pink = {
-        .albedo = { .r = 0.90f, .g = 0.55f, .b = 0.65f }
-    };
-
-    const material lime = {
-        .albedo = { .r = 0.60f, .g = 0.90f, .b = 0.20f }
-    };
-
-    const material grey = {
-        .albedo = { .r = 0.65f, .g = 0.65f, .b = 0.65f }
-    };
-
-    /* Sphere */
-    scene_add_sphere(
-        &world,
-        (sphere3d) {
-            .center = { -2.6f, -0.2f, 0.8f },
-            .radius = 0.8f
-        },
-        red
-    );
-
-    /* Plane (ground) */
+    /* Ground */
     scene_add_plane(
         &world,
         (plane3d) {
             .point = { 0.0f, -1.0f, 0.0f },
             .normal = { 0.0f, 1.0f, 0.0f }
         },
-        grey
+        MAT_GREY
     );
 
-    /* Disk */
-    scene_add_disk(
+    /* Back wall quad (show quad support) */
+    scene_add_quad(
         &world,
-        (disk3d) {
-            .center = { -0.8f, 1.6f, 2.2f },
-            .normal = { -0.19245009f, 0.19245009f, -0.96225045f },
-            .radius = 0.7f
+        (quad3d) {
+            .corner = { -6.0f, -1.0f, 6.0f },
+            .u_axis = { 12.0f, 0.0f, 0.0f },
+            .v_axis = { 0.0f, 6.0f, 0.0f }
         },
-        cyan
+        MAT_WHITE
     );
 
-    /* Rectangle */
-    scene_add_rectangle(
+    /* Sphere */
+    scene_add_sphere(
         &world,
-        (rectangle3d) {
-            .center = { 1.0f, 1.7f, 2.8f },
-            .u_axis = { 0.8f, 0.1f, 0.0f },
-            .v_axis = { 0.0f, 0.8f, 0.0f }
+        (sphere3d) {
+            .center = { -2.8f, -0.1f, 1.4f },
+            .radius = 0.9f
         },
-        orange
-    );
-
-    /* Triangle */
-    scene_add_triangle(
-        &world,
-        (triangle3d) {
-            .a = { 2.2f, -1.0f, 0.6f },
-            .b = { 3.5f, -1.0f, 1.4f },
-            .c = { 2.8f, 0.5f, 1.0f }
-        },
-        magenta
+        MAT_RED
     );
 
     /* Cylinder */
     scene_add_cylinder(
         &world,
         (cylinder3d) {
-            .center = { -3.8f, 0.0f, 2.8f },
+            .center = { -1.0f, -0.1f, 3.2f },
             .axis = { 0.0f, 1.0f, 0.0f },
             .radius = 0.55f,
-            .height = 2.0f
+            .height = 1.8f
         },
-        green
+        MAT_GREEN
     );
 
     /* Cone */
     scene_add_cone(
         &world,
         (cone3d) {
-            .center = { -1.0f, -1.0f, 3.4f },
+            .center = { 0.9f, -0.1f, 2.2f },
             .axis = { 0.0f, 1.0f, 0.0f },
-            .radius = 0.8f,
+            .radius = 0.75f,
             .height = 1.8f
         },
-        blue
+        MAT_BLUE
     );
 
     /* Capsule */
     scene_add_capsule(
         &world,
         (capsule3d) {
-            .a = { 0.8f, -0.5f, 0.8f },
-            .b = { 1.2f, 0.8f, 1.1f },
+            .a = { 2.8f, -0.45f, 1.2f },
+            .b = { 3.2f, 0.65f, 1.6f },
             .radius = 0.35f
         },
-        yellow
+        MAT_YELLOW
     );
 
     /* Torus */
     scene_add_torus(
         &world,
         (torus3d) {
-            .center = { 3.2f, -0.35f, 3.0f },
+            .center = { 2.8f, -0.35f, 3.6f },
             .axis = { 0.0f, 1.0f, 0.0f },
-            .radius = 0.8f,
-            .minor_radius = 0.25f
+            .radius = 0.85f,
+            .minor_radius = 0.24f
         },
-        purple
+        MAT_PURPLE
     );
 
     /* AABB */
     scene_add_aabb(
         &world,
         (aabb3d) {
-            .min = { -0.2f, -1.0f, 1.2f },
-            .max = { 0.6f, -0.1f, 2.0f }
+            .min = { -4.1f, -1.0f, 2.8f },
+            .max = { -3.1f, 0.4f, 3.8f }
         },
-        teal
+        MAT_TEAL
     );
 
-    /* Annulus */
+    /* Triangle */
+    scene_add_triangle(
+        &world,
+        (triangle3d) {
+            .a = { 1.8f, -1.0f, 0.4f },
+            .b = { 3.4f, -1.0f, 0.9f },
+            .c = { 2.5f, 0.3f, 0.2f }
+        },
+        MAT_MAGENTA
+    );
+
+    /* Rectangle */
+    scene_add_rectangle(
+        &world,
+        (rectangle3d) {
+            .center = { -0.2f, 0.8f, 4.8f },
+            .u_axis = { 0.9f, 0.0f, -0.2f },
+            .v_axis = { 0.0f, 0.9f, 0.0f }
+        },
+        MAT_ORANGE
+    );
+
+    /* Disk */
+    scene_add_disk(
+        &world,
+        (disk3d) {
+            .center = { -2.2f, 0.9f, 4.2f },
+            .normal = { 0.2f, -0.1f, -0.97467943f },
+            .radius = 0.75f
+        },
+        MAT_CYAN
+    );
+
+    /* Annulus (ring) */
     scene_add_annulus(
         &world,
         (annulus3d) {
-            .center = { 2.6f, 1.4f, 2.6f },
-            .normal = { -0.28221626f, 0.18814417f, -0.94072087f },
+            .center = { 3.7f, 1.0f, 4.2f },
+            .normal = { -0.2f, -0.1f, -0.97467943f },
             .inner_radius = 0.35f,
             .outer_radius = 0.8f
         },
-        pink
+        MAT_PINK
     );
 
-    /* Quad */
-    scene_add_quad(
+    /* Small accent sphere */
+    scene_add_sphere(
         &world,
-        (quad3d) {
-            .corner = { -4.8f, -0.8f, 4.5f },
-            .u_axis = { 1.6f, 0.0f, -0.4f },
-            .v_axis = { 0.0f, 1.6f, 0.0f }
+        (sphere3d) {
+            .center = { 0.1f, -0.65f, 0.8f },
+            .radius = 0.35f
         },
-        lime
+        MAT_LIME
     );
 
-    /* Two directional lights (to show shadows) */
-    scene_add_directional_light(
+    /* Emissive sphere light (warm) */
+    scene_add_sphere(
         &world,
-        (directional_light) {
-            .direction = { -0.5f, -1.0f, -0.3f },
-            .c = { 0.95f, 0.92f, 0.85f }
-        }
+        (sphere3d) {
+            .center = { -1.8f, 3.2f, 1.8f },
+            .radius = 0.55f
+        },
+        MAT_LIGHT_WARM
     );
 
-    scene_add_directional_light(
+    /* Emissive torus light (cool) - demonstrates generalized NEE on torus */
+    scene_add_torus(
         &world,
-        (directional_light) {
-            .direction = { 0.8f, -0.6f, -0.2f },
-            .c = { 0.25f, 0.35f, 0.55f }
-        }
+        (torus3d) {
+            .center = { 2.4f, 3.2f, 2.6f },
+            .axis = { 0.0f, 1.0f, 0.0f },
+            .radius = 0.75f,
+            .minor_radius = 0.18f
+        },
+        MAT_LIGHT_COOL
     );
 
     /* Camera */
@@ -220,8 +203,8 @@ int main(void) {
         (float)width / (float)height;
 
     const camera3d camera = camera3d_look_at(
-        (vec3d){ -5.5f, 3.2f, -5.5f },
-        (vec3d){ 0.2f, 0.0f, 2.0f },
+        (vec3d){ -6.2f, 2.8f, -5.2f },
+        (vec3d){ 0.2f, 0.0f, 2.6f },
         (vec3d){ 0.0f, 1.0f, 0.0f },
         1.04719755f,
         aspect_ratio
@@ -236,34 +219,26 @@ int main(void) {
         return 1;
     }
 
-    /* Background / ambient */
     const color background = {
-        .r = 0.03f,
-        .g = 0.04f,
-        .b = 0.06f
+        .r = 0.01f,
+        .g = 0.015f,
+        .b = 0.03f
     };
 
-    const color ambient = {
-        .r = 0.10f,
-        .g = 0.10f,
-        .b = 0.12f
-    };
+    /* Path traced render (medium sampling) */
+    puts("Rendering path-traced image...");
 
-    /* Render (low samples for speed) */
-    puts("Rendering image...");
-
-    renderer3d_render(
+    renderer3d_render_path(
         &world,
         &camera,
         &output,
         background,
-        ambient,
-        4U
+        32U,
+        5U
     );
 
-    /* Save */
-    if (!image_write_ppm(&output, "render.ppm")) {
-        puts("Failed to write render.ppm.");
+    if (!image_write_ppm(&output, "render_path.ppm")) {
+        puts("Failed to write render_path.ppm.");
 
         image_destroy(&output);
         scene_destroy(&world);
@@ -271,7 +246,7 @@ int main(void) {
         return 1;
     }
 
-    puts("Saved render.ppm");
+    puts("Saved render_path.ppm");
 
     image_destroy(&output);
     scene_destroy(&world);
