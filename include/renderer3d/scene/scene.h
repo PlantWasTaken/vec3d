@@ -15,6 +15,9 @@ int scene_add_cylinder(scene *s, cylinder3d geometry, material material);
 int scene_add_cone(scene *s, cone3d geometry, material material);
 int scene_add_capsule(scene *s, capsule3d geometry, material material);
 int scene_add_torus(scene *s, torus3d geometry, material material);
+int scene_add_aabb(scene *s, aabb3d geometry, material material);
+int scene_add_annulus(scene *s, annulus3d geometry, material material);
+int scene_add_quad(scene *s, quad3d geometry, material material);
 
 int scene_add_directional_light(scene *s, directional_light light);
 

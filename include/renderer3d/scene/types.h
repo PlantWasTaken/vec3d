@@ -53,6 +53,21 @@ typedef struct {
 } scene_torus;
 
 typedef struct {
+    aabb3d geometry;
+    material material;
+} scene_aabb;
+
+typedef struct {
+    annulus3d geometry;
+    material material;
+} scene_annulus;
+
+typedef struct {
+    quad3d geometry;
+    material material;
+} scene_quad;
+
+typedef struct {
     scene_sphere *spheres;
     size_t sphere_count;
 
@@ -79,6 +94,15 @@ typedef struct {
 
     scene_torus *tori;
     size_t torus_count;
+
+    scene_aabb *aabbs;
+    size_t aabb_count;
+
+    scene_annulus *annuli;
+    size_t annulus_count;
+
+    scene_quad *quads;
+    size_t quad_count;
 
     directional_light *directional_lights;
     size_t directional_light_count;

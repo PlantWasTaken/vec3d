@@ -9,6 +9,9 @@
 #include <geometry3d/intersect/cone.h>
 #include <geometry3d/intersect/capsule.h>
 #include <geometry3d/intersect/torus.h>
+#include <geometry3d/intersect/aabb.h>
+#include <geometry3d/intersect/annulus.h>
+#include <geometry3d/intersect/quad.h>
 #include <vec3d/vec3d.h>
 #include <vec3d/comp.h>
 #include <rt2constants.h>
@@ -207,6 +210,80 @@ static void test_torus_intersect(void) {
     }
 }
 
+
+
+static void test_aabb_intersect(void) {
+    puts("Testing aabb3d intersect");
+
+    aabb3d box = {{-1.0f, -1.0f, -6.0f}, {1.0f, 1.0f, -4.0f}};
+    ray3d hit_ray = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    ray3d miss_ray = {{2.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    float t = 0.0f;
+
+    assert(aabb3d_intersect_ray(box, hit_ray, &t) == 1);
+    assert_near(t, 4.0f);
+    assert(aabb3d_intersect_ray(box, miss_ray, &t) == 0);
+
+    vec3d mins[8], maxs[8]; ray3d rays[8];
+    for (int i = 0; i < 8; ++i) { mins[i] = box.min; maxs[i] = box.max; rays[i] = (i % 2 == 0) ? hit_ray : miss_ray; }
+    aabb3dx8 bx; bx.min = pack_vec3dx8(mins); bx.max = pack_vec3dx8(maxs);
+    ray3dx8 r8 = pack_ray3dx8(rays);
+    int hit[8]; float out[8];
+    aabb3dx8_intersect_ray(&bx, &r8, hit, out);
+    for (int i = 0; i < 8; ++i) { assert(hit[i] == ((i % 2 == 0) ? 1 : 0)); if (i % 2 == 0) assert_near(out[i], 4.0f); }
+}
+
+static void test_annulus_intersect(void) {
+    puts("Testing annulus3d intersect");
+
+    annulus3d annulus = {{0.0f, 0.0f, -5.0f}, {0.0f, 0.0f, 1.0f}, 1.0f, 2.0f};
+    ray3d hit_ray = {{1.5f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    ray3d miss_center = {{0.2f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    ray3d miss_outer = {{3.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    float t = 0.0f;
+
+    assert(annulus3d_intersect_ray(annulus, hit_ray, &t) == 1);
+    assert_near(t, 5.0f);
+    assert(annulus3d_intersect_ray(annulus, miss_center, &t) == 0);
+    assert(annulus3d_intersect_ray(annulus, miss_outer, &t) == 0);
+
+    vec3d centers[8], normals[8]; ray3d rays[8];
+    for (int i = 0; i < 8; ++i) {
+        centers[i] = annulus.center; normals[i] = annulus.normal;
+        rays[i] = (i % 3 == 0) ? hit_ray : ((i % 3 == 1) ? miss_center : miss_outer);
+    }
+    annulus3dx8 ax; ax.center = pack_vec3dx8(centers); ax.normal = pack_vec3dx8(normals);
+    for (int i = 0; i < 8; ++i) { ax.inner_radius[i] = annulus.inner_radius; ax.outer_radius[i] = annulus.outer_radius; }
+    ray3dx8 r8 = pack_ray3dx8(rays);
+    int hit[8]; float out[8];
+    annulus3dx8_intersect_ray(&ax, &r8, hit, out);
+    for (int i = 0; i < 8; ++i) {
+        int eh = (i % 3 == 0) ? 1 : 0;
+        assert(hit[i] == eh);
+        if (eh) assert_near(out[i], 5.0f);
+    }
+}
+
+static void test_quad_intersect(void) {
+    puts("Testing quad3d intersect");
+
+    quad3d quad = {{-1.0f, -1.0f, -5.0f}, {2.0f, 0.0f, 0.0f}, {0.0f, 2.0f, 0.0f}};
+    ray3d hit_ray = {{0.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    ray3d miss_ray = {{2.0f, 0.0f, 0.0f}, {0.0f, 0.0f, -1.0f}};
+    float t = 0.0f;
+
+    assert(quad3d_intersect_ray(quad, hit_ray, &t) == 1);
+    assert_near(t, 5.0f);
+    assert(quad3d_intersect_ray(quad, miss_ray, &t) == 0);
+
+    vec3d corners[8], us[8], vs[8]; ray3d rays[8];
+    for (int i = 0; i < 8; ++i) { corners[i] = quad.corner; us[i] = quad.u_axis; vs[i] = quad.v_axis; rays[i] = (i % 2 == 0) ? hit_ray : miss_ray; }
+    quad3dx8 qx; qx.corner = pack_vec3dx8(corners); qx.u_axis = pack_vec3dx8(us); qx.v_axis = pack_vec3dx8(vs);
+    ray3dx8 r8 = pack_ray3dx8(rays);
+    int hit[8]; float out[8];
+    quad3dx8_intersect_ray(&qx, &r8, hit, out);
+    for (int i = 0; i < 8; ++i) { assert(hit[i] == ((i % 2 == 0) ? 1 : 0)); if (i % 2 == 0) assert_near(out[i], 5.0f); }
+}
 void test_geometry3d_new_shapes(void) {
     test_disk_intersect();
     test_rectangle_intersect();
@@ -215,4 +292,7 @@ void test_geometry3d_new_shapes(void) {
     test_cone_intersect();
     test_capsule_intersect();
     test_torus_intersect();
+    test_aabb_intersect();
+    test_annulus_intersect();
+    test_quad_intersect();
 }

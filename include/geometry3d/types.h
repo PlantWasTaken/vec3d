@@ -47,6 +47,32 @@ typedef struct {
 
 typedef struct {
     vec3d center;
+    vec3d normal;
+    float inner_radius;
+    float outer_radius;
+} annulus3d;
+
+typedef struct {
+    vec3dx8 center;
+    vec3dx8 normal;
+    float inner_radius[8];
+    float outer_radius[8];
+} annulus3dx8;
+
+typedef struct {
+    vec3d corner;
+    vec3d u_axis;
+    vec3d v_axis;
+} quad3d;
+
+typedef struct {
+    vec3dx8 corner;
+    vec3dx8 u_axis;
+    vec3dx8 v_axis;
+} quad3dx8;
+
+typedef struct {
+    vec3d center;
     vec3d u_axis;
     vec3d v_axis;
 } rectangle3d;

@@ -19,6 +19,9 @@ void scene_destroy(scene *s) {
     free(s->cones);
     free(s->capsules);
     free(s->tori);
+    free(s->aabbs);
+    free(s->annuli);
+    free(s->quads);
     free(s->directional_lights);
 
     *s = (scene) {0};

@@ -19,8 +19,11 @@ void test_renderer3d_render_path(void);
 void test_renderer3d_shadow_directional(void);
 void test_renderer3d_sampling_antialiasing(void);
 void test_geometry3d_new_shapes(void);
-void test_scene_intersect_new_shapes(void);
+void test_scene_intersect_new_shapes(void);
+
 void test_renderer3d_coverage(void);
+void test_geometry3d_shape_helpers(void);
+void test_renderer3d_nee_shapes(void);
 
 int main(void)
 {
@@ -37,7 +40,8 @@ int main(void)
     test_camera3d_camera();
     test_camera3d_generate_rays();
     test_camera3d_comprehensive();
-    test_scene_intersect();
+    test_scene_intersect();
+
     test_scene_intersect_new_shapes();
     test_renderer3d_random();
     test_renderer3d_path();
@@ -45,6 +49,8 @@ int main(void)
     test_renderer3d_shadow_directional();
     test_renderer3d_sampling_antialiasing();
     test_renderer3d_coverage();
+    test_geometry3d_shape_helpers();
+    test_renderer3d_nee_shapes();
 
     printf("All tests complete!\n");
     return 0;

@@ -95,6 +95,42 @@ static void test_scene_torus(void) {
     scene_destroy(&s);
 }
 
+
+static void test_scene_aabb(void) {
+    puts("Testing scene intersect aabb");
+    scene s = scene_create();
+    material mat = {{1,0,0},{0,0,0}};
+    scene_add_aabb(&s, (aabb3d){{-1,-1,-6},{1,1,-4}}, mat);
+    hit_record rec = {0}; rec.t = 1e30f;
+    assert(scene_intersect_ray(&s, (ray3d){{0,0,0},{0,0,-1}}, &rec) == 1);
+    assert(rec.object_type == SCENE_OBJECT_AABB);
+    assert_near_local(rec.t, 4.0f);
+    scene_destroy(&s);
+}
+
+static void test_scene_annulus(void) {
+    puts("Testing scene intersect annulus");
+    scene s = scene_create();
+    material mat = {{1,0,0},{0,0,0}};
+    scene_add_annulus(&s, (annulus3d){{0,0,-5},{0,0,1},1.0f,2.0f}, mat);
+    hit_record rec = {0}; rec.t = 1e30f;
+    assert(scene_intersect_ray(&s, (ray3d){{1.5f,0,0},{0,0,-1}}, &rec) == 1);
+    assert(rec.object_type == SCENE_OBJECT_ANNULUS);
+    assert_near_local(rec.t, 5.0f);
+    scene_destroy(&s);
+}
+
+static void test_scene_quad(void) {
+    puts("Testing scene intersect quad");
+    scene s = scene_create();
+    material mat = {{1,0,0},{0,0,0}};
+    scene_add_quad(&s, (quad3d){{-1,-1,-5},{2,0,0},{0,2,0}}, mat);
+    hit_record rec = {0}; rec.t = 1e30f;
+    assert(scene_intersect_ray(&s, (ray3d){{0,0,0},{0,0,-1}}, &rec) == 1);
+    assert(rec.object_type == SCENE_OBJECT_QUAD);
+    assert_near_local(rec.t, 5.0f);
+    scene_destroy(&s);
+}
 void test_scene_intersect_new_shapes(void) {
     test_scene_disk();
     test_scene_rectangle();
@@ -103,4 +139,7 @@ void test_scene_intersect_new_shapes(void) {
     test_scene_cone();
     test_scene_capsule();
     test_scene_torus();
+    test_scene_aabb();
+    test_scene_annulus();
+    test_scene_quad();
 }

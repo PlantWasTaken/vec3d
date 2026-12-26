@@ -31,11 +31,17 @@ void sphere3dx8_random_on_surface(const sphere3dx8 *restrict sphere, const vec3d
 vec3d disk3d_random_on_surface(disk3d disk, vec3d u);
 void disk3dx8_random_on_surface(const disk3dx8 *restrict disk, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
+vec3d annulus3d_random_on_surface(annulus3d annulus, vec3d u);
+void annulus3dx8_random_on_surface(const annulus3dx8 *restrict annulus, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
 vec3d triangle3d_random_on_surface(triangle3d triangle, vec3d u);
 void triangle3dx8_random_on_surface(const triangle3dx8 *restrict triangle, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
 vec3d rectangle3d_random_on_surface(rectangle3d rectangle, vec3d u);
 void rectangle3dx8_random_on_surface(const rectangle3dx8 *restrict rectangle, const vec3dx8 *restrict u, vec3dx8 *restrict r);
+
+vec3d quad3d_random_on_surface(quad3d quad, vec3d u);
+void quad3dx8_random_on_surface(const quad3dx8 *restrict quad, const vec3dx8 *restrict u, vec3dx8 *restrict r);
 
 vec3d capsule3d_random_on_surface(capsule3d capsule, vec3d u);
 void capsule3dx8_random_on_surface(const capsule3dx8 *restrict capsule, const vec3dx8 *restrict u, vec3dx8 *restrict r);

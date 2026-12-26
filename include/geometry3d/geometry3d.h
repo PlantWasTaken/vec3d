@@ -14,4 +14,7 @@
 #include <geometry3d/intersect/cone.h>
 #include <geometry3d/intersect/capsule.h>
 #include <geometry3d/intersect/torus.h>
+#include <geometry3d/intersect/aabb.h>
+#include <geometry3d/intersect/annulus.h>
+#include <geometry3d/intersect/quad.h>
 #endif

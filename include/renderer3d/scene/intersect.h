@@ -131,4 +131,40 @@ void scene_intersect_tori_x8(
     hit_recordx8 *restrict records
 );
 
+int scene_intersect_aabbs(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_aabbs_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_annuli(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_annuli_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
+int scene_intersect_quads(
+    const scene *s,
+    ray3d ray,
+    hit_record *record
+);
+
+void scene_intersect_quads_x8(
+    const scene *s,
+    const ray3dx8 *restrict rays,
+    hit_recordx8 *restrict records
+);
+
 #endif

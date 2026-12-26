@@ -15,7 +15,10 @@ typedef enum {
     SCENE_OBJECT_CYLINDER,
     SCENE_OBJECT_CONE,
     SCENE_OBJECT_CAPSULE,
-    SCENE_OBJECT_TORUS
+    SCENE_OBJECT_TORUS,
+    SCENE_OBJECT_AABB,
+    SCENE_OBJECT_ANNULUS,
+    SCENE_OBJECT_QUAD
 } scene_object_type;
 
 typedef struct {
