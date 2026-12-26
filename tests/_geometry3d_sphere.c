@@ -375,7 +375,6 @@ static void test_sphere_contains_sphere(void) {
 
 
 /* Ray intersection */
-
 static void test_sphere_intersect_ray(void) {
     sphere3d sphere = sphere3d_from_center_radius(
         (vec3d){0.0f, 0.0f, 0.0f},
@@ -384,6 +383,7 @@ static void test_sphere_intersect_ray(void) {
 
     float t;
 
+    /* Normal hit. */
     ray3d ray = {
         {0.0f, 0.0f, -3.0f},
         {0.0f, 0.0f, 1.0f}
@@ -392,6 +392,7 @@ static void test_sphere_intersect_ray(void) {
     assert(sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 2.0f);
 
+    /* Ray starts inside the sphere. */
     ray = (ray3d){
         {0.0f, 0.0f, 0.0f},
         {0.0f, 0.0f, 1.0f}
@@ -400,6 +401,7 @@ static void test_sphere_intersect_ray(void) {
     assert(sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 1.0f);
 
+    /* Tangent hit. */
     ray = (ray3d){
         {1.0f, 0.0f, -3.0f},
         {0.0f, 0.0f, 1.0f}
@@ -408,6 +410,7 @@ static void test_sphere_intersect_ray(void) {
     assert(sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 3.0f);
 
+    /* Miss. */
     ray = (ray3d){
         {2.0f, 0.0f, -3.0f},
         {0.0f, 0.0f, 1.0f}
@@ -416,6 +419,7 @@ static void test_sphere_intersect_ray(void) {
     assert(!sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 0.0f);
 
+    /* Sphere is behind the ray. */
     ray = (ray3d){
         {0.0f, 0.0f, 3.0f},
         {0.0f, 0.0f, 1.0f}
@@ -424,6 +428,7 @@ static void test_sphere_intersect_ray(void) {
     assert(!sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 0.0f);
 
+    /* Non-unit direction. */
     ray = (ray3d){
         {0.0f, 0.0f, -3.0f},
         {0.0f, 0.0f, 2.0f}
@@ -432,6 +437,7 @@ static void test_sphere_intersect_ray(void) {
     assert(sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 1.0f);
 
+    /* Zero direction. */
     ray = (ray3d){
         {0.0f, 0.0f, -3.0f},
         {0.0f, 0.0f, 0.0f}
@@ -439,6 +445,33 @@ static void test_sphere_intersect_ray(void) {
 
     assert(!sphere3d_intersect_ray(sphere, ray, &t));
     assert_near(t, 0.0f);
+
+    /* Origin on the surface, pointing outward: reject t = 0. */
+    ray = (ray3d){
+        {0.0f, 0.0f, -1.0f},
+        {0.0f, 0.0f, -1.0f}
+    };
+
+    assert(!sphere3d_intersect_ray(sphere, ray, &t));
+    assert_near(t, 0.0f);
+
+    /* Near intersection closer than EPSILON: use the far intersection. */
+    ray = (ray3d){
+        {0.0f, 0.0f, -1.0f - EPSILON * 0.5f},
+        {0.0f, 0.0f, 1.0f}
+    };
+
+    assert(sphere3d_intersect_ray(sphere, ray, &t));
+    assert_near(t, 2.0f);
+
+    /* Near intersection farther than EPSILON: accept the near root. */
+    ray = (ray3d){
+        {0.0f, 0.0f, -1.0f - EPSILON * 2.0f},
+        {0.0f, 0.0f, 1.0f}
+    };
+
+    assert(sphere3d_intersect_ray(sphere, ray, &t));
+    assert_near(t, EPSILON * 2.0f);
 }
 
 static void test_sphere_intersect_ray_x8(void) {
@@ -454,14 +487,14 @@ static void test_sphere_intersect_ray_x8(void) {
     };
 
     vec3d origins[8] = {
-        {0.0f, 0.0f, -3.0f},  // Normal hit
-        {0.0f, 0.0f, 0.0f},   // Starts inside
-        {1.0f, 0.0f, -3.0f},  // Tangent
-        {2.0f, 0.0f, -3.0f},  // Miss
-        {0.0f, 0.0f, 3.0f},   // Behind ray
-        {0.0f, 0.0f, -3.0f},  // Non-unit direction
-        {0.0f, 0.0f, -3.0f},  // Zero direction
-        {0.0f, 0.0f, -2.0f}   // Surface, inward
+        {0.0f, 0.0f, -3.0f},
+        {0.0f, 0.0f, 0.0f},
+        {1.0f, 0.0f, -3.0f},
+        {2.0f, 0.0f, -3.0f},
+        {0.0f, 0.0f, 3.0f},
+        {0.0f, 0.0f, -3.0f},
+        {0.0f, 0.0f, -1.0f - EPSILON * 0.5f},
+        {0.0f, 0.0f, -1.0f - EPSILON * 2.0f}
     };
 
     vec3d directions[8] = {
@@ -471,7 +504,7 @@ static void test_sphere_intersect_ray_x8(void) {
         {0.0f, 0.0f, 1.0f},
         {0.0f, 0.0f, 1.0f},
         {0.0f, 0.0f, 2.0f},
-        {0.0f, 0.0f, 0.0f},
+        {0.0f, 0.0f, 1.0f},
         {0.0f, 0.0f, 1.0f}
     };
 
@@ -480,11 +513,19 @@ static void test_sphere_intersect_ray_x8(void) {
         1.0f, 1.0f, 1.0f, 1.0f
     };
 
-    int expected_hit[8] = {1, 1, 1, 0, 0, 1, 0, 1};
+    const int expected_hit[8] = {
+        1, 1, 1, 0, 0, 1, 1, 1
+    };
 
-    float expected_t[8] = {
-        2.0f, 1.0f, 3.0f, 0.0f,
-        0.0f, 1.0f, 0.0f, 1.0f
+    const float expected_t[8] = {
+        2.0f,
+        1.0f,
+        3.0f,
+        0.0f,
+        0.0f,
+        1.0f,
+        2.0f,
+        EPSILON * 2.0f
     };
 
     sphere3dx8 sphere = {0};
@@ -645,7 +686,7 @@ void test_geometry3d_sphere(void) {
 
     puts("Testing scalar sphere surface normal");
     test_sphere_surface_normal_at();
-    
+
     puts("Testing SIMD sphere surface normal");
     test_sphere_surface_normal_at_x8();
 }

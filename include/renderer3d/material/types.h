@@ -5,6 +5,7 @@
 
 typedef struct {
     color albedo;
+    color emission;
 } material;
 
 #endif

@@ -1,3 +1,4 @@
+
 #include <geometry3d/intersect/plane.h>
 #include <vec3d/vec3d.h>
 
@@ -17,7 +18,7 @@ int plane3d_intersect_ray(plane3d plane, ray3d ray, float *t) {
     float safe_denominator = denominator + (1.0f - valid);
 
     float candidate = numerator / safe_denominator;
-    float forward = (float)(candidate >= 0.0f);
+    float forward = (float)(candidate > EPSILON);
     float result = valid * forward;
 
     *t = candidate * result;
@@ -67,8 +68,13 @@ void plane3dx8_intersect_ray(
         _mm256_mul_ps(dz, nz)
     );
 
+    __m256 abs_denominator = _mm256_andnot_ps(
+        _mm256_set1_ps(-0.0f),
+        denominator
+    );
+
     __m256 valid = _mm256_cmp_ps(
-        _mm256_andnot_ps(_mm256_set1_ps(-0.0f), denominator),
+        abs_denominator,
         _mm256_set1_ps(EPSILON),
         _CMP_GT_OQ
     );
@@ -83,8 +89,8 @@ void plane3dx8_intersect_ray(
 
     __m256 forward = _mm256_cmp_ps(
         candidate,
-        _mm256_setzero_ps(),
-        _CMP_GE_OQ
+        _mm256_set1_ps(EPSILON),
+        _CMP_GT_OQ
     );
 
     __m256 result = _mm256_and_ps(valid, forward);

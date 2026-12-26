@@ -1,3 +1,4 @@
+#include <rt2constants.h>
 #include <stdio.h>
 #include <assert.h>
 
@@ -473,6 +474,7 @@ static void test_plane_intersect_ray(void) {
     ) == 1);
     assert_near(t, 2.0f);
 
+    /* Reject t == 0. */
     assert(plane3d_intersect_ray(
         plane,
         (ray3d){
@@ -480,9 +482,21 @@ static void test_plane_intersect_ray(void) {
             .direction = {0.0f, 0.0f, 1.0f}
         },
         &t
-    ) == 1);
+    ) == 0);
     assert_near(t, 0.0f);
 
+    /* Reject intersections behind the ray. */
+    assert(plane3d_intersect_ray(
+        plane,
+        (ray3d){
+            .origin = {0.0f, 0.0f, 2.0f},
+            .direction = {0.0f, 0.0f, 1.0f}
+        },
+        &t
+    ) == 0);
+    assert_near(t, 0.0f);
+
+    /* Reject parallel rays. */
     assert(plane3d_intersect_ray(
         plane,
         (ray3d){
@@ -493,15 +507,27 @@ static void test_plane_intersect_ray(void) {
     ) == 0);
     assert_near(t, 0.0f);
 
+    /* Reject intersections closer than EPSILON. */
     assert(plane3d_intersect_ray(
         plane,
         (ray3d){
-            .origin = {0.0f, 0.0f, 2.0f},
+            .origin = {0.0f, 0.0f, -EPSILON * 0.5f},
             .direction = {0.0f, 0.0f, 1.0f}
         },
         &t
     ) == 0);
     assert_near(t, 0.0f);
+
+    /* Accept intersections beyond EPSILON. */
+    assert(plane3d_intersect_ray(
+        plane,
+        (ray3d){
+            .origin = {0.0f, 0.0f, -EPSILON * 2.0f},
+            .direction = {0.0f, 0.0f, 1.0f}
+        },
+        &t
+    ) == 1);
+    assert_near(t, EPSILON * 2.0f);
 }
 
 static void test_plane_intersect_ray_x8(void) {
@@ -535,8 +561,8 @@ static void test_plane_intersect_ray_x8(void) {
         {0.0f, 0.0f, 0.0f},
         {0.0f, 0.0f, -2.0f},
         {0.0f, 0.0f, 2.0f},
-        {0.0f, 0.0f, -5.0f},
-        {0.0f, 0.0f, 3.0f},
+        {0.0f, 0.0f, -EPSILON * 0.5f},
+        {0.0f, 0.0f, -EPSILON * 2.0f},
         {0.0f, 0.0f, -1.0f}
     };
 
@@ -546,18 +572,18 @@ static void test_plane_intersect_ray_x8(void) {
         {0.0f, 0.0f, 1.0f},
         {1.0f, 0.0f, 0.0f},
         {0.0f, 0.0f, 1.0f},
-        {0.0f, 0.0f, 2.0f},
-        {0.0f, 0.0f, -1.0f},
+        {0.0f, 0.0f, 1.0f},
+        {0.0f, 0.0f, 1.0f},
         {0.0f, 0.0f, 1.0f}
     };
 
     const int expected_hit[8] = {
-        1, 1, 1, 0, 0, 1, 1, 1
+        1, 1, 0, 0, 0, 0, 1, 1
     };
 
     const float expected_t[8] = {
         2.0f, 2.0f, 0.0f, 0.0f,
-        0.0f, 2.5f, 3.0f, 1.0f
+        0.0f, 0.0f, EPSILON * 2.0f, 1.0f
     };
 
     plane3dx8 plane = {
@@ -580,7 +606,9 @@ static void test_plane_intersect_ray_x8(void) {
 }
 
 /* Test runner */
+
 void test_geometry3d_plane(void);
+
 void test_geometry3d_plane(void) {
     puts("Running test_plane_from_point_normal...");
     test_plane_from_point_normal();

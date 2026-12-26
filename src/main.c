@@ -1,4 +1,6 @@
+
 #include <stdio.h>
+#include <stdint.h>
 
 #include <vec3d/types.h>
 #include <geometry3d/types.h>
@@ -6,12 +8,11 @@
 #include <renderer3d/image/image.h>
 
 #include <renderer3d/scene/scene.h>
-#include <renderer3d/light/light.h>
 #include <camera3d/camera.h>
 
 int main(void) {
-    const uint32_t width = 1920;
-    const uint32_t height = 1080;
+    const uint32_t width = 800U;
+    const uint32_t height = 600U;
 
     scene world = scene_create();
 
@@ -30,6 +31,11 @@ int main(void) {
 
     const material grey = {
         .albedo = { .r = 0.65f, .g = 0.65f, .b = 0.65f }
+    };
+
+    const material light = {
+        .albedo = { .r = 0.0f, .g = 0.0f, .b = 0.0f },
+        .emission = { .r = 8.0f, .g = 7.0f, .b = 5.0f }
     };
 
     /* Spheres */
@@ -60,6 +66,16 @@ int main(void) {
         blue
     );
 
+    /* Emissive light sphere */
+    scene_add_sphere(
+        &world,
+        (sphere3d) {
+            .center = { 0.0f, 4.0f, 0.0f },
+            .radius = 0.8f
+        },
+        light
+    );
+
     /* Ground plane */
     scene_add_plane(
         &world,
@@ -70,23 +86,15 @@ int main(void) {
         grey
     );
 
-    /* Directional light */
-    scene_add_directional_light(
-        &world,
-        (directional_light) {
-            .direction = { -1.0f, -1.0f, -1.0f },
-            .c = { 1.0f, 1.0f, 1.0f }
-        }
-    );
-
     /* Camera */
-    const float aspect_ratio = (float)width / (float)height;
+    const float aspect_ratio =
+        (float)width / (float)height;
 
     const camera3d camera = camera3d_look_at(
         (vec3d){ 0.0f, 2.0f, -7.0f },
         (vec3d){ 0.0f, 0.0f, 0.0f },
         (vec3d){ 0.0f, 1.0f, 0.0f },
-        1.04719755f, /* 60 degrees in radians */
+        1.04719755f,
         aspect_ratio
     );
 
@@ -99,33 +107,28 @@ int main(void) {
         return 1;
     }
 
-    /* Render */
+    /* Background */
     const color background = {
-        .r = 0.08f,
-        .g = 0.12f,
-        .b = 0.20f
+        .r = 0.02f,
+        .g = 0.025f,
+        .b = 0.04f
     };
 
-    const color ambient = {
-    .r = 0.12f,
-    .g = 0.12f,
-    .b = 0.12f
-    };
+    /* Render */
+    puts("Rendering path-traced image...");
 
-    puts("Rendering...");
-
-    renderer3d_render(
+    renderer3d_render_path(
         &world,
         &camera,
         &output,
         background,
-        ambient,
-        16U
+        128U,
+        8U
     );
 
     /* Save */
-    if (!image_write_ppm(&output, "render.ppm")) {
-        puts("Failed to write render.ppm.");
+    if (!image_write_ppm(&output, "render_path.ppm")) {
+        puts("Failed to write render_path.ppm.");
 
         image_destroy(&output);
         scene_destroy(&world);
@@ -133,7 +136,7 @@ int main(void) {
         return 1;
     }
 
-    puts("Saved render.ppm");
+    puts("Saved render_path.ppm");
 
     image_destroy(&output);
     scene_destroy(&world);

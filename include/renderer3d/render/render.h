@@ -1,5 +1,8 @@
+
 #ifndef RENDERER3D_RENDER_H
 #define RENDERER3D_RENDER_H
+
+#include <stdint.h>
 
 #include <renderer3d/image/types.h>
 #include <renderer3d/scene/types.h>
@@ -12,6 +15,15 @@ void renderer3d_render(
     color background,
     color ambient,
     uint32_t sample_count
+);
+
+void renderer3d_render_path(
+    const scene *restrict scene,
+    const camera3d *restrict camera,
+    image *restrict output,
+    color background,
+    uint32_t sample_count,
+    uint32_t max_depth
 );
 
 #endif

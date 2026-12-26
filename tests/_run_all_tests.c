@@ -11,7 +11,12 @@ void test_geometry3d_sphere(void);
 void test_geometry3d_plane(void);
 void test_camera3d_camera(void);
 void test_camera3d_generate_rays(void);
+void test_camera3d_comprehensive(void);
 void test_scene_intersect(void);
+void test_renderer3d_random(void);
+void test_renderer3d_path(void);
+void test_renderer3d_render_path(void);
+void test_renderer3d_shadow_directional(void);
 
 int main(void)
 {
@@ -26,7 +31,12 @@ int main(void)
     test_geometry3d_plane();
     test_camera3d_camera();
     test_camera3d_generate_rays();
+    test_camera3d_comprehensive();
     test_scene_intersect();
+    test_renderer3d_random();
+    test_renderer3d_path();
+    test_renderer3d_render_path();
+    test_renderer3d_shadow_directional();
 
     printf("All tests complete!\n");
     return 0;
