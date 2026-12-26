@@ -1,5 +1,6 @@
 #include <stddef.h>
 #include <stdint.h>
+#include <stdio.h>
 #include <stdlib.h>
 
 #if defined(_WIN32) || defined(_MSC_VER)
@@ -23,6 +24,15 @@ typedef int renderer3d_thread;
 #define RENDER_PATH_TASK_BLOCKS 16U
 #define RENDER_PATH_MAX_WORKERS 64U
 
+/* Only report progress on renders large enough to be worth watching. */
+#define RENDER_PATH_PROGRESS_MIN_BLOCKS 1000U
+
+#if RENDER_PATH_HAS_THREADS
+typedef LONG64 render_progress_counter;
+#else
+typedef long long render_progress_counter;
+#endif
+
 typedef struct {
     const scene *scene;
     const camera3d *camera;
@@ -33,6 +43,8 @@ typedef struct {
     uint32_t max_depth;
     size_t total_pixels;
     size_t block_count;
+    volatile render_progress_counter blocks_done;
+    uint32_t progress_step;
 } render_path_job;
 
 typedef struct {
@@ -220,6 +232,58 @@ static void renderer3d_render_path_block(
     }
 }
 
+static render_progress_counter renderer3d_render_progress_increment(
+    volatile render_progress_counter *counter
+)
+{
+#if RENDER_PATH_HAS_THREADS
+    return InterlockedAdd64(counter, 1);
+#else
+    *counter += 1;
+    return *counter;
+#endif
+}
+
+static void renderer3d_render_progress_print(
+    render_progress_counter blocks_done,
+    size_t block_count,
+    int complete
+)
+{
+    if (block_count == 0U) {
+        return;
+    }
+
+    render_progress_counter percent =
+        (blocks_done * 100) / (render_progress_counter)block_count;
+
+    if (percent > 100) {
+        percent = 100;
+    }
+
+    (void)fprintf(
+        stdout,
+        complete
+            ? "\rRendering: %3lld%% (%lld/%llu blocks)\n"
+            : "\rRendering: %3lld%% (%lld/%llu blocks)",
+        (long long)percent,
+        (long long)blocks_done,
+        (unsigned long long)block_count
+    );
+    (void)fflush(stdout);
+}
+
+static void renderer3d_render_progress_finish(const render_path_job *job)
+{
+    if (job->progress_step > 0U) {
+        renderer3d_render_progress_print(
+            job->blocks_done,
+            job->block_count,
+            1
+        );
+    }
+}
+
 static void *renderer3d_render_path_worker(void *argument)
 {
     render_path_worker_args *worker = argument;
@@ -237,6 +301,22 @@ static void *renderer3d_render_path_worker(void *argument)
 
         for (size_t block = first_block; block < end_block; block++) {
             renderer3d_render_path_block(job, block);
+
+            /* Each milestone value is claimed by exactly one worker, so
+             * updates never duplicate or interleave. */
+            const render_progress_counter done =
+                renderer3d_render_progress_increment(&job->blocks_done);
+
+            if (
+                job->progress_step > 0U &&
+                done % (render_progress_counter)job->progress_step == 0
+            ) {
+                renderer3d_render_progress_print(
+                    done,
+                    job->block_count,
+                    0
+                );
+            }
         }
 
         if (job->block_count - first_block <= stride) {
@@ -349,6 +429,14 @@ static void renderer3d_render_path_execute(
         worker_count = (uint32_t)total_tasks;
     }
 
+    uint32_t progress_step = 0U;
+    if (block_count >= RENDER_PATH_PROGRESS_MIN_BLOCKS) {
+        progress_step = (uint32_t)(block_count / 50U);
+        if (progress_step == 0U) {
+            progress_step = 1U;
+        }
+    }
+
     render_path_job job = {
         .scene = scene,
         .camera = camera,
@@ -358,7 +446,9 @@ static void renderer3d_render_path_execute(
         .sample_count = sample_count,
         .max_depth = max_depth,
         .total_pixels = total_pixels,
-        .block_count = block_count
+        .block_count = block_count,
+        .blocks_done = 0,
+        .progress_step = progress_step
     };
 
     if (worker_count <= 1U) {
@@ -368,6 +458,7 @@ static void renderer3d_render_path_execute(
             .worker_count = 1U
         };
         (void)renderer3d_render_path_worker(&worker);
+        renderer3d_render_progress_finish(&job);
         return;
     }
 
@@ -386,6 +477,7 @@ static void renderer3d_render_path_execute(
             .worker_count = 1U
         };
         (void)renderer3d_render_path_worker(&worker);
+        renderer3d_render_progress_finish(&job);
         return;
     }
 
@@ -422,6 +514,8 @@ static void renderer3d_render_path_execute(
 
     free(workers);
     free(threads);
+
+    renderer3d_render_progress_finish(&job);
 }
 
 void renderer3d_render_path_threads(

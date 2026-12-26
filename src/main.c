@@ -41,8 +41,8 @@ static const material MAT_LIGHT_COOL = {
 
 int main(void)
 {
-    const uint32_t width = 1920;
-    const uint32_t height = 1080;
+    const uint32_t width = 800;
+    const uint32_t height = 450;
     const uint32_t checker_count_x = 25U;
     const uint32_t checker_count_z = 25U;
     const float checker_size = 1.0f;
@@ -127,8 +127,8 @@ int main(void)
         &output,
         &guides,
         background,
-        256U,
-        10U
+        32U,
+        3U
     );
 
     /* Keep denoising enabled for diffuse tiles; dielectric pixels are passed
