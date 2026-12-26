@@ -8,183 +8,102 @@
 #include <renderer3d/scene/scene.h>
 #include <camera3d/camera.h>
 
-/* Cornell-box-inspired benchmark materials. */
-static const material MAT_FLOOR = {
-    .albedo = {0.72f, 0.72f, 0.68f},
+static const material MAT_CHECKER_LIGHT = {
+    .albedo = {0.78f, 0.78f, 0.75f},
     .emission = {0.0f, 0.0f, 0.0f},
     .type = MATERIAL_DIFFUSE,
     .ior = 1.0f
 };
-//static const material MAT_CEILING = {
-//    .albedo = {0.78f, 0.78f, 0.74f},
-//    .emission = {0.0f, 0.0f, 0.0f},
-//    .type = MATERIAL_DIFFUSE,
-//    .ior = 1.0f
-//};
-static const material MAT_BACK_WALL = {
-    .albedo = {0.70f, 0.76f, 0.82f},
+static const material MAT_CHECKER_DARK = {
+    .albedo = {0.08f, 0.09f, 0.11f},
     .emission = {0.0f, 0.0f, 0.0f},
     .type = MATERIAL_DIFFUSE,
     .ior = 1.0f
 };
-static const material MAT_WALL_RED = {
-    .albedo = {0.78f, 0.12f, 0.10f},
-    .emission = {0.0f, 0.0f, 0.0f},
-    .type = MATERIAL_DIFFUSE,
-    .ior = 1.0f
-};
-static const material MAT_WALL_GREEN = {
-    .albedo = {0.12f, 0.58f, 0.24f},
-    .emission = {0.0f, 0.0f, 0.0f},
-    .type = MATERIAL_DIFFUSE,
-    .ior = 1.0f
-};
-static const material MAT_OBJECT_GOLD = {
-    .albedo = {0.82f, 0.48f, 0.12f},
-    .emission = {0.0f, 0.0f, 0.0f},
-    .type = MATERIAL_DIFFUSE,
-    .ior = 1.0f
-};
-static const material MAT_OBJECT_BLUE = {
-    .albedo = {0.12f, 0.30f, 0.82f},
-    .emission = {0.0f, 0.0f, 0.0f},
-    .type = MATERIAL_DIFFUSE,
-    .ior = 1.0f
-};
-static const material MAT_OBJECT_WHITE = {
-    .albedo = {0.82f, 0.84f, 0.88f},
-    .emission = {0.0f, 0.0f, 0.0f},
-    .type = MATERIAL_DIFFUSE,
-    .ior = 1.0f
-};
-static const material MAT_GLASS = {
-    .albedo = {1.00f, 1.00f, 1.00f},
+static const material MAT_GLASS_CLEAR = {
+    .albedo = {1.0f, 1.0f, 1.0f},
     .emission = {0.0f, 0.0f, 0.0f},
     .type = MATERIAL_DIELECTRIC,
     .ior = 1.5f
 };
-static const material MAT_AREA_LIGHT = {
+static const material MAT_LIGHT_WARM = {
     .albedo = {0.0f, 0.0f, 0.0f},
-    .emission = {11.0f, 10.0f, 8.5f},
+    .emission = {9.0f, 7.5f, 6.0f},
+    .type = MATERIAL_DIFFUSE,
+    .ior = 1.0f
+};
+static const material MAT_LIGHT_COOL = {
+    .albedo = {0.0f, 0.0f, 0.0f},
+    .emission = {3.0f, 5.5f, 10.0f},
     .type = MATERIAL_DIFFUSE,
     .ior = 1.0f
 };
 
 int main(void)
 {
-    const uint32_t width = 600U;
-    const uint32_t height = 400U;
+    const uint32_t width = 1920;
+    const uint32_t height = 1080;
+    const uint32_t checker_count_x = 25U;
+    const uint32_t checker_count_z = 25U;
+    const float checker_size = 1.0f;
+    const float checker_start_x = -5.0f;
+    const float checker_start_z = -8.0f;
     scene world = scene_create();
 
-    /* Open-front color-bleeding room: floor, ceiling, back, red, and green walls. */
-    scene_add_plane(
-        &world,
-        (plane3d){
-            .point = {0.0f, -1.0f, 0.0f},
-            .normal = {0.0f, 1.0f, 0.0f}
-        },
-        MAT_FLOOR
-    );
+    /* Single-sphere refraction test: checker tiles meet continuously at y=-1. */
+    for (uint32_t z = 0U; z < checker_count_z; z++) {
+        for (uint32_t x = 0U; x < checker_count_x; x++) {
+            const material tile_material =
+                ((x + z) & 1U) == 0U ? MAT_CHECKER_LIGHT : MAT_CHECKER_DARK;
+            scene_add_quad(
+                &world,
+                (quad3d){
+                    .corner = {
+                        checker_start_x + (float)x * checker_size,
+                        -1.0f,
+                        checker_start_z + (float)z * checker_size
+                    },
+                    .u_axis = {0.0f, 0.0f, checker_size},
+                    .v_axis = {checker_size, 0.0f, 0.0f}
+                },
+                tile_material
+            );
+        }
+    }
 
-    scene_add_quad(
-        &world,
-        (quad3d){
-            .corner = {-4.0f, 5.0f, -0.5f},
-            .u_axis = {8.0f, 0.0f, 0.0f},
-            .v_axis = {0.0f, 0.0f, 8.5f}
-        },
-        MAT_OBJECT_BLUE
-    );
-    scene_add_quad(
-        &world,
-        (quad3d){
-            .corner = {-4.0f, -1.0f, 8.0f},
-            .u_axis = {0.0f, 6.0f, 0.0f},
-            .v_axis = {8.0f, 0.0f, 0.0f}
-        },
-        MAT_BACK_WALL
-    );
-    scene_add_quad(
-        &world,
-        (quad3d){
-            .corner = {-4.0f, -1.0f, -0.5f},
-            .u_axis = {0.0f, 6.0f, 0.0f},
-            .v_axis = {0.0f, 0.0f, 8.5f}
-        },
-        MAT_WALL_RED
-    );
-    scene_add_quad(
-        &world,
-        (quad3d){
-            .corner = {4.0f, -1.0f, -0.5f},
-            .u_axis = {0.0f, 0.0f, 8.5f},
-            .v_axis = {0.0f, 6.0f, 0.0f}
-        },
-        MAT_WALL_GREEN
-    );
-
-    /* Broad ceiling emitter plus colored geometry make a useful lighting benchmark. */
-    scene_add_quad(
-        &world,
-        (quad3d){
-            .corner = {-1.5f, 4.95f, 1.4f},
-            .u_axis = {3.0f, 0.0f, 0.0f},
-            .v_axis = {0.0f, 0.0f, 2.4f}
-        },
-        MAT_AREA_LIGHT
-    );
-
-    scene_add_aabb(
-        &world,
-        (aabb3d){
-            .min = {-3.3f, -1.0f, 2.5f},
-            .max = {-1.4f, 0.4f, 4.1f}
-        },
-        MAT_OBJECT_GOLD
-    );
-    scene_add_aabb(
-        &world,
-        (aabb3d){
-            .min = {1.35f, -1.0f, 4.4f},
-            .max = {3.3f, 2.6f, 6.5f}
-        },
-        MAT_OBJECT_BLUE
-    );
     scene_add_sphere(
         &world,
-        (sphere3d){.center = {-1.9f, -0.1f, 1.2f}, .radius = 0.85f},
-        MAT_GLASS
-    );
-    scene_add_sphere(
-        &world,
-        (sphere3d){.center = {1.7f, -0.15f, 2.0f}, .radius = 0.85f},
-        MAT_OBJECT_WHITE
-    );
-    scene_add_torus(
-        &world,
-        (torus3d){
-            .center = {0.0f, -0.70f, 4.8f},
-            .axis = {0.0f, 1.0f, 0.0f},
-            .radius = 0.75f,
-            .minor_radius = 0.25f
+        (sphere3d){
+            .center = {0.0f, 0.0f, 2.5f},
+            .radius = 1.0f
         },
-        MAT_OBJECT_GOLD
+        MAT_GLASS_CLEAR
     );
-    scene_add_cylinder(
+
+    /* Large, broad emitters make Fresnel reflections legible on clear glass. */
+    scene_add_quad(
         &world,
-        (cylinder3d){
-            .center = {-2.65f, -0.2f, 5.7f},
-            .axis = {0.0f, 1.0f, 0.0f},
-            .radius = 0.45f,
-            .height = 1.6f
+        (quad3d){
+            .corner = {-2.0f, 3.6f, 1.0f},
+            .u_axis = {4.0f, 0.0f, 0.0f},
+            .v_axis = {0.0f, 0.0f, 3.0f}
         },
-        MAT_OBJECT_BLUE
+        MAT_LIGHT_WARM
+    );
+    scene_add_quad(
+        &world,
+        (quad3d){
+            .corner = {3.8f, 0.3f, 1.2f},
+            .u_axis = {0.0f, 0.0f, 2.6f},
+            .v_axis = {0.0f, 2.2f, 0.0f}
+        },
+        MAT_LIGHT_COOL
     );
 
     const float aspect_ratio = (float)width / (float)height;
     const camera3d camera = camera3d_look_at(
-        (vec3d){0.0f, 1.55f, -10.0f},
-        (vec3d){0.0f, 1.1f, 3.7f},
+        (vec3d){0.0f, 1.35f, -7.5f},
+        (vec3d){0.0f, -0.05f, 2.5f},
         (vec3d){0.0f, 1.0f, 0.0f},
         0.73304f,
         aspect_ratio
@@ -200,9 +119,8 @@ int main(void)
         return 1;
     }
 
-    /* Cool open-front environment adds fill and exercises environment MIS. */
-    const color background = {0.18f, 0.24f, 0.34f};
-    puts("Rendering Cornell-style path-tracing benchmark...");
+    const color background = {0.32f, 0.40f, 0.55f};
+    puts("Rendering clear-glass checkerboard test...");
     renderer3d_render_path_guided(
         &world,
         &camera,
@@ -210,13 +128,15 @@ int main(void)
         &guides,
         background,
         256U,
-        8U
+        10U
     );
 
-    /* Guided denoising uses normals/albedo/depth to preserve wall edges. */
-    if (!image_denoise_atrous_guided(&output, &guides, 0.10f)) {
+    /* Keep denoising enabled for diffuse tiles; dielectric pixels are passed
+     * through unchanged by the guide-aware denoiser. */
+    if (!image_denoise_atrous_guided(&output, &guides, 0.06f)) {
         puts("Guided denoising failed; saving the raw render.");
     }
+
     if (!image_write_ppm(&output, "render_path.ppm")) {
         puts("Failed to write render_path.ppm.");
         image_guides_destroy(&guides);
