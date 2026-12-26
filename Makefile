@@ -47,6 +47,8 @@ CFLAGS += -Wdouble-promotion -Wfloat-equal
 CFLAGS += -Werror
 CFLAGS += -O2 -mavx2
 
+LDLIBS = -lm
+
 .PHONY: all test clean
 
 all: $(BUILD_DIR)/main.exe
@@ -65,11 +67,11 @@ $(MAIN_OBJ): src/main.c
 
 $(BUILD_DIR)/main.exe: $(ALL_OBJ) $(MAIN_OBJ)
 	mkdir -p $(dir $@)
-	$(CC) $^ -o $@ -lm
+	$(CC) $^ -o $@ $(LDLIBS)
 
 $(BUILD_DIR)/raytracer_test_all.exe: $(ALL_OBJ) $(TEST_OBJ)
 	mkdir -p $(dir $@)
-	$(CC) $^ -o $@ -lm
+	$(CC) $^ -o $@ $(LDLIBS)
 
 test: $(BUILD_DIR)/raytracer_test_all.exe
 	./$(BUILD_DIR)/raytracer_test_all.exe

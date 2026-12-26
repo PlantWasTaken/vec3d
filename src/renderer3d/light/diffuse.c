@@ -4,6 +4,7 @@
 
 #include <vec3d/arithmetic.h>
 #include <vec3d/vector.h>
+#include <rt2constants.h>
 
 color light_diffuse(
     material m,
@@ -16,9 +17,9 @@ color light_diffuse(
     intensity = (intensity > 0.0f)*intensity;
 
     return (color) {
-        .r = m.albedo.r * light.c.r * intensity,
-        .g = m.albedo.g * light.c.g * intensity,
-        .b = m.albedo.b * light.c.b * intensity
+        .r = m.albedo.r * light.c.r * intensity / PI,
+        .g = m.albedo.g * light.c.g * intensity / PI,
+        .b = m.albedo.b * light.c.b * intensity / PI
     };
 }
 
@@ -88,6 +89,7 @@ void light_diffuse_x8(
     intensity = _mm256_add_ps(intensity, _mm256_mul_ps(nz, lz));
 
     intensity = _mm256_max_ps(intensity, zero);
+    intensity = _mm256_mul_ps(intensity, _mm256_set1_ps(1.0f / PI));
 
     const __m256 light_r = _mm256_loadu_ps(light->c.r);
     const __m256 light_g = _mm256_loadu_ps(light->c.g);

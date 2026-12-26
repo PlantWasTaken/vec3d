@@ -43,6 +43,26 @@ void renderer3d_path_nee_tori(const scene *s, const hit_record *record, vec3d hi
         const vec3d u = {renderer3d_rng_next_float(rng), renderer3d_rng_next_float(rng), 0.0f};
         const vec3d light_point = torus3d_random_on_surface(light->geometry, u);
         const vec3d light_normal = torus_normal_at(light->geometry, light_point);
-        renderer3d_path_nee_apply(s, hit_point, normal, p, light_point, light_normal, emission, torus3d_area(light->geometry), &record->mat);
+        const vec3d axis = vec3d_normalize(light->geometry.axis);
+        const vec3d from_center = vec3d_sub(light_point, light->geometry.center);
+        const vec3d planar = vec3d_sub(
+            from_center,
+            vec3d_scale(axis, vec3d_dot(from_center, axis))
+        );
+        const float radial = sqrtf(vec3d_dot(planar, planar));
+        const float equivalent_area = light->geometry.radius > 0.0f
+            ? torus3d_area(light->geometry) * radial / light->geometry.radius
+            : 0.0f;
+        renderer3d_path_nee_apply(
+            s,
+            hit_point,
+            normal,
+            p,
+            light_point,
+            light_normal,
+            emission,
+            equivalent_area,
+            &record->mat
+        );
     }
 }

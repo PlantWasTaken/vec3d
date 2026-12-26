@@ -1,6 +1,7 @@
 
 #include <float.h>
 #include <immintrin.h>
+#include <math.h>
 #include <string.h>
 
 #include <renderer3d/path/bounce.h>
@@ -35,25 +36,55 @@ void renderer3d_path_bounce(
     record.t = FLT_MAX;
 
     if (!scene_intersect_ray(s, p->ray, &record)) {
-        p->radiance.r += p->throughput.r * background.r;
-        p->radiance.g += p->throughput.g * background.g;
-        p->radiance.b += p->throughput.b * background.b;
+        float weight = 1.0f;
+        if (
+            depth > 0U &&
+            p->previous_delta == 0U &&
+            p->previous_bsdf_pdf > 0.0f
+        ) {
+            const float environment_pdf = 1.0f / (2.0f * PI);
+            weight = renderer3d_path_mis_weight(
+                p->previous_bsdf_pdf,
+                environment_pdf
+            );
+        }
+
+        p->radiance.r += p->throughput.r * background.r * weight;
+        p->radiance.g += p->throughput.g * background.g * weight;
+        p->radiance.b += p->throughput.b * background.b * weight;
 
         p->active = 0;
         return;
     }
 
-    /* Add hit emission only on primary rays to avoid double-counting
-     * when direct light sampling (NEE) is enabled. */
-    if (depth == 0U) {
-        p->radiance.r += p->throughput.r * record.mat.emission.r;
-        p->radiance.g += p->throughput.g * record.mat.emission.g;
-        p->radiance.b += p->throughput.b * record.mat.emission.b;
-    }
-
     if (record.mat.emission.r > 0.0f ||
         record.mat.emission.g > 0.0f ||
         record.mat.emission.b > 0.0f) {
+        float weight = 1.0f;
+        if (
+            depth > 0U &&
+            p->previous_delta == 0U &&
+            p->previous_bsdf_pdf > 0.0f
+        ) {
+            const float light_pdf = renderer3d_path_light_pdf(
+                s,
+                &record,
+                p->previous_point
+            );
+            if (light_pdf > 0.0f) {
+                weight = renderer3d_path_mis_weight(
+                    p->previous_bsdf_pdf,
+                    light_pdf
+                );
+            }
+        }
+
+        if (vec3d_dot(p->ray.direction, record.normal) < 0.0f) {
+            p->radiance.r += p->throughput.r * record.mat.emission.r * weight;
+            p->radiance.g += p->throughput.g * record.mat.emission.g * weight;
+            p->radiance.b += p->throughput.b * record.mat.emission.b * weight;
+        }
+
         p->active = 0;
         return;
     }
@@ -71,45 +102,65 @@ void renderer3d_path_bounce(
         vec3d_scale(normal, PATH_RAY_BIAS)
     );
 
+    const int is_dielectric = material_is_dielectric(record.mat);
+
     /* Direct lighting (directional). */
-    for (size_t i = 0; i < s->directional_light_count; i++) {
-        const directional_light light = s->directional_lights[i];
+    if (!is_dielectric) {
+        for (size_t i = 0; i < s->directional_light_count; i++) {
+            const directional_light light = s->directional_lights[i];
 
-        const color direct = light_diffuse(
-            record.mat,
-            light,
-            normal
+            const color direct = light_diffuse(
+                record.mat,
+                light,
+                normal
+            );
+
+            if (direct.r <= 0.0f &&
+                direct.g <= 0.0f &&
+                direct.b <= 0.0f) {
+                continue;
+            }
+
+            if (shadow_directional(s, &record, light)) {
+                continue;
+            }
+
+            p->radiance.r += p->throughput.r * direct.r;
+            p->radiance.g += p->throughput.g * direct.g;
+            p->radiance.b += p->throughput.b * direct.b;
+        }
+
+        /* Directly sample emissive geometry and the constant environment. */
+        renderer3d_path_nee_all(s, &record, hit_point, normal, p, rng);
+        renderer3d_path_nee_environment(
+            s,
+            hit_point,
+            normal,
+            p,
+            rng,
+            background,
+            &record.mat
         );
-
-        if (direct.r <= 0.0f &&
-            direct.g <= 0.0f &&
-            direct.b <= 0.0f) {
-            continue;
-        }
-
-        if (shadow_directional(s, &record, light)) {
-            continue;
-        }
-
-        p->radiance.r += p->throughput.r * direct.r;
-        p->radiance.g += p->throughput.g * direct.g;
-        p->radiance.b += p->throughput.b * direct.b;
     }
 
-    /* Next Event Estimation: sample emissive shapes directly. */
-    renderer3d_path_nee_all(s, &record, hit_point, normal, p, rng);
-
-    const vec3d random = {
+    vec3d random = {
         .x = renderer3d_rng_next_float(rng),
         .y = renderer3d_rng_next_float(rng),
         .z = 0.0f
     };
 
+    if (is_dielectric) {
+        random.z = renderer3d_rng_next_float(rng);
+    }
+
     color attenuation;
 
-    const vec3d direction = material_scatter_diffuse(
+    /* Scatter needs the outward geometric normal so dielectric
+     * entering/exiting detection works; it flips internally. */
+    const vec3d direction = material_scatter(
         record.mat,
-        normal,
+        p->ray.direction,
+        vec3d_normalize(record.normal),
         random,
         &attenuation
     );
@@ -118,7 +169,19 @@ void renderer3d_path_bounce(
     p->throughput.g *= attenuation.g;
     p->throughput.b *= attenuation.b;
 
-    p->ray.origin = hit_point;
+    p->previous_point = hit_point;
+    p->previous_delta = is_dielectric ? 1U : 0U;
+    p->previous_bsdf_pdf = is_dielectric
+        ? 0.0f
+        : fmaxf(vec3d_dot(direction, normal), 0.0f) / PI;
+
+    const vec3d offset_normal =
+        (vec3d_dot(direction, normal) > 0.0f) ? normal : vec3d_neg(normal);
+
+    p->ray.origin = vec3d_add(
+        record.point,
+        vec3d_scale(offset_normal, PATH_RAY_BIAS)
+    );
 
     p->ray.direction = direction;
 }
@@ -198,21 +261,95 @@ void renderer3d_path_bounce_x8(
         records.mat[7].emission.b
     );
 
-    const __m256 emissive_mask = _mm256_and_ps(
+    vec3dx8_dot(&p->rays.direction, &records.normal, dot);
+
+    float emission_weights[8];
+    float environment_weights[8];
+    float emissive_surfaces[8];
+    for (int lane = 0; lane < 8; lane++) {
+        const int has_emission =
+            records.mat[lane].emission.r > 0.0f ||
+            records.mat[lane].emission.g > 0.0f ||
+            records.mat[lane].emission.b > 0.0f;
+        const int front_facing = dot[lane] < 0.0f;
+        emissive_surfaces[lane] =
+            (hit[lane] != 0.0f && has_emission) ? 1.0f : 0.0f;
+        emission_weights[lane] = 1.0f;
+        environment_weights[lane] = 1.0f;
+
+        if (
+            hit[lane] != 0.0f &&
+            has_emission &&
+            front_facing &&
+            depth > 0U &&
+            p->previous_delta[lane] == 0U &&
+            p->previous_bsdf_pdf[lane] > 0.0f
+        ) {
+            const hit_record light_record = {
+                .hit = records.hit[lane],
+                .object_type = records.object_type[lane],
+                .object_index = records.object_index[lane],
+                .t = records.t[lane],
+                .point = {
+                    records.point.x[lane],
+                    records.point.y[lane],
+                    records.point.z[lane]
+                },
+                .normal = {
+                    records.normal.x[lane],
+                    records.normal.y[lane],
+                    records.normal.z[lane]
+                },
+                .mat = records.mat[lane]
+            };
+            const vec3d previous_point = {
+                p->previous_point.x[lane],
+                p->previous_point.y[lane],
+                p->previous_point.z[lane]
+            };
+            const float light_pdf = renderer3d_path_light_pdf(
+                s,
+                &light_record,
+                previous_point
+            );
+            if (light_pdf > 0.0f) {
+                emission_weights[lane] = renderer3d_path_mis_weight(
+                    p->previous_bsdf_pdf[lane],
+                    light_pdf
+                );
+            }
+        }
+
+        if (
+            depth > 0U &&
+            p->previous_delta[lane] == 0U &&
+            p->previous_bsdf_pdf[lane] > 0.0f
+        ) {
+            environment_weights[lane] = renderer3d_path_mis_weight(
+                p->previous_bsdf_pdf[lane],
+                1.0f / (2.0f * PI)
+            );
+        }
+    }
+
+    const __m256 emissive_surface_mask = _mm256_and_ps(
         hit_mask,
-        _mm256_or_ps(
-            _mm256_cmp_ps(emission_r, zero, _CMP_GT_OQ),
-            _mm256_or_ps(
-                _mm256_cmp_ps(emission_g, zero, _CMP_GT_OQ),
-                _mm256_cmp_ps(emission_b, zero, _CMP_GT_OQ)
-            )
+        _mm256_cmp_ps(
+            _mm256_loadu_ps(emissive_surfaces),
+            zero,
+            _CMP_NEQ_OQ
         )
     );
-
+    const __m256 emissive_mask = _mm256_and_ps(
+        emissive_surface_mask,
+        _mm256_cmp_ps(_mm256_loadu_ps(dot), zero, _CMP_LT_OQ)
+    );
     const __m256 scatter_mask = _mm256_andnot_ps(
-        emissive_mask,
+        emissive_surface_mask,
         hit_mask
     );
+    const __m256 emission_weight = _mm256_loadu_ps(emission_weights);
+    const __m256 environment_weight = _mm256_loadu_ps(environment_weights);
 
     const __m256 background_r = _mm256_set1_ps(background.r);
     const __m256 background_g = _mm256_set1_ps(background.g);
@@ -226,7 +363,7 @@ void renderer3d_path_bounce_x8(
         radiance_r,
         _mm256_mul_ps(
             _mm256_loadu_ps(p->throughput.r),
-            background_r
+            _mm256_mul_ps(background_r, environment_weight)
         )
     );
 
@@ -234,7 +371,7 @@ void renderer3d_path_bounce_x8(
         radiance_g,
         _mm256_mul_ps(
             _mm256_loadu_ps(p->throughput.g),
-            background_g
+            _mm256_mul_ps(background_g, environment_weight)
         )
     );
 
@@ -242,7 +379,7 @@ void renderer3d_path_bounce_x8(
         radiance_b,
         _mm256_mul_ps(
             _mm256_loadu_ps(p->throughput.b),
-            background_b
+            _mm256_mul_ps(background_b, environment_weight)
         )
     );
 
@@ -268,7 +405,7 @@ void renderer3d_path_bounce_x8(
         radiance_r,
         _mm256_mul_ps(
             _mm256_loadu_ps(p->throughput.r),
-            emission_r
+            _mm256_mul_ps(emission_r, emission_weight)
         )
     );
 
@@ -276,7 +413,7 @@ void renderer3d_path_bounce_x8(
         radiance_g,
         _mm256_mul_ps(
             _mm256_loadu_ps(p->throughput.g),
-            emission_g
+            _mm256_mul_ps(emission_g, emission_weight)
         )
     );
 
@@ -284,7 +421,7 @@ void renderer3d_path_bounce_x8(
         radiance_b,
         _mm256_mul_ps(
             _mm256_loadu_ps(p->throughput.b),
-            emission_b
+            _mm256_mul_ps(emission_b, emission_weight)
         )
     );
 
@@ -300,29 +437,11 @@ void renderer3d_path_bounce_x8(
         emissive_mask
     );
 
-    /* Add hit emission only on primary rays to avoid double-counting
-     * when direct light sampling (NEE) is enabled. */
-    if (depth == 0U) {
-        radiance_r = _mm256_blendv_ps(
-            radiance_r,
-            emission_radiance_r,
-            hit_mask
-        );
-
-        radiance_g = _mm256_blendv_ps(
-            radiance_g,
-            emission_radiance_g,
-            hit_mask
-        );
-
-        radiance_b = _mm256_blendv_ps(
-            radiance_b,
-            emission_radiance_b,
-            hit_mask
-        );
-    }
-
-    vec3dx8_dot(&p->rays.direction, &records.normal, dot);
+    radiance_b = _mm256_blendv_ps(
+        radiance_b,
+        emission_radiance_b,
+        emissive_mask
+    );
 
     const __m256 flip_mask = _mm256_cmp_ps(
         _mm256_loadu_ps(dot),
@@ -375,6 +494,52 @@ void renderer3d_path_bounce_x8(
     );
 
     vec3dx8_normalize(&normal, &normal);
+
+    /* Outward geometric normal for material_scatter_x8 (dielectric
+     * entering/exiting detection needs the unflipped normal).
+     * Non-scatter lanes get a unit placeholder for safe normalize. */
+    vec3dx8 geometric_normal;
+
+    _mm256_storeu_ps(
+        geometric_normal.x,
+        _mm256_blendv_ps(
+            zero,
+            _mm256_loadu_ps(records.normal.x),
+            scatter_mask
+        )
+    );
+
+    _mm256_storeu_ps(
+        geometric_normal.y,
+        _mm256_blendv_ps(
+            zero,
+            _mm256_loadu_ps(records.normal.y),
+            scatter_mask
+        )
+    );
+
+    _mm256_storeu_ps(
+        geometric_normal.z,
+        _mm256_blendv_ps(
+            one,
+            _mm256_loadu_ps(records.normal.z),
+            scatter_mask
+        )
+    );
+
+    vec3dx8_normalize(&geometric_normal, &geometric_normal);
+
+    const __m256 dielectric_mask = _mm256_cmp_ps(_mm256_setr_ps(
+        records.mat[0].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[1].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[2].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[3].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[4].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[5].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[6].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f,
+        records.mat[7].type == MATERIAL_DIELECTRIC ? 1.0f : 0.0f
+    ), zero, _CMP_NEQ_OQ);
+    const __m256 diffuse_scatter_mask = _mm256_andnot_ps(dielectric_mask, scatter_mask);
 
     /* Direct directional lighting. */
     for (size_t i = 0; i < s->directional_light_count; i++) {
@@ -441,7 +606,7 @@ void renderer3d_path_bounce_x8(
         }
 
         const __m256 visible_mask = _mm256_and_ps(
-            scatter_mask,
+            diffuse_scatter_mask,
             _mm256_cmp_ps(
                 _mm256_loadu_ps(visible),
                 zero,
@@ -508,6 +673,10 @@ void renderer3d_path_bounce_x8(
             continue;
         }
 
+        if (records.mat[lane].type == MATERIAL_DIELECTRIC) {
+            continue;
+        }
+
         hit_record rec = {0};
         rec.hit = 1;
         rec.object_type = (scene_object_type)records.object_type[lane];
@@ -528,6 +697,15 @@ void renderer3d_path_bounce_x8(
 
         renderer3d_rng lane_rng = { .state = rng->state[lane] };
         renderer3d_path_nee_all(s, &rec, rec.point, rec.normal, &lane_path, &lane_rng);
+        renderer3d_path_nee_environment(
+            s,
+            rec.point,
+            rec.normal,
+            &lane_path,
+            &lane_rng,
+            background,
+            &rec.mat
+        );
         rng->state[lane] = lane_rng.state;
 
         p->radiance.r[lane] = lane_path.radiance.r;
@@ -541,6 +719,7 @@ void renderer3d_path_bounce_x8(
     radiance_b = _mm256_loadu_ps(p->radiance.b);
 
     // Advance RNG only for paths that will scatter.
+    // Diffuse lanes consume 2 floats (x,y). Dielectric lanes consume 3 (x,y,z).
     __m256i rng_state_before;
     memcpy(&rng_state_before, rng->state, sizeof(rng_state_before));
 
@@ -549,17 +728,28 @@ void renderer3d_path_bounce_x8(
     renderer3d_rng_next_float_x8(rng, random.x);
     renderer3d_rng_next_float_x8(rng, random.y);
 
-    _mm256_storeu_ps(random.z, zero);
+    __m256i rng_state_after_xy;
+    memcpy(&rng_state_after_xy, rng->state, sizeof(rng_state_after_xy));
 
-    __m256i rng_state_after;
-    memcpy(&rng_state_after, rng->state, sizeof(rng_state_after));
+    renderer3d_rng_next_float_x8(rng, random.z);
 
-    const __m256i rng_mask = _mm256_castps_si256(scatter_mask);
+    __m256i rng_state_after_xyz;
+    memcpy(&rng_state_after_xyz, rng->state, sizeof(rng_state_after_xyz));
 
-    const __m256i rng_state = _mm256_blendv_epi8(
+    const __m256 dielectric_scatter_mask = _mm256_and_ps(dielectric_mask, scatter_mask);
+    const __m256i rng_mask_xy = _mm256_castps_si256(scatter_mask);
+    const __m256i rng_mask_xyz = _mm256_castps_si256(dielectric_scatter_mask);
+
+    __m256i rng_state = _mm256_blendv_epi8(
         rng_state_before,
-        rng_state_after,
-        rng_mask
+        rng_state_after_xy,
+        rng_mask_xy
+    );
+
+    rng_state = _mm256_blendv_epi8(
+        rng_state,
+        rng_state_after_xyz,
+        rng_mask_xyz
     );
 
     memcpy(rng->state, &rng_state, sizeof(rng_state));
@@ -567,9 +757,10 @@ void renderer3d_path_bounce_x8(
     vec3dx8 directions;
     colorx8 attenuation;
 
-    material_scatter_diffuse_x8(
+    material_scatter_x8(
         records.mat,
-        &normal,
+        &p->rays.direction,
+        &geometric_normal,
         &random,
         &directions,
         &attenuation
@@ -618,12 +809,16 @@ void renderer3d_path_bounce_x8(
     );
 
     vec3dx8 origins;
+    float dir_dot_n[8];
+    vec3dx8_dot(&directions, &normal, dir_dot_n);
+    const __m256 sign_mask = _mm256_cmp_ps(_mm256_loadu_ps(dir_dot_n), zero, _CMP_GT_OQ);
+    const __m256 signed_bias = _mm256_blendv_ps(_mm256_sub_ps(zero, bias), bias, sign_mask);
 
     _mm256_storeu_ps(
         origins.x,
         _mm256_add_ps(
             _mm256_loadu_ps(records.point.x),
-            _mm256_mul_ps(_mm256_loadu_ps(normal.x), bias)
+            _mm256_mul_ps(_mm256_loadu_ps(normal.x), signed_bias)
         )
     );
 
@@ -631,7 +826,7 @@ void renderer3d_path_bounce_x8(
         origins.y,
         _mm256_add_ps(
             _mm256_loadu_ps(records.point.y),
-            _mm256_mul_ps(_mm256_loadu_ps(normal.y), bias)
+            _mm256_mul_ps(_mm256_loadu_ps(normal.y), signed_bias)
         )
     );
 
@@ -639,7 +834,7 @@ void renderer3d_path_bounce_x8(
         origins.z,
         _mm256_add_ps(
             _mm256_loadu_ps(records.point.z),
-            _mm256_mul_ps(_mm256_loadu_ps(normal.z), bias)
+            _mm256_mul_ps(_mm256_loadu_ps(normal.z), signed_bias)
         )
     );
 
@@ -697,7 +892,7 @@ void renderer3d_path_bounce_x8(
         )
     );
 
-    // A path remains active only when it scattered.
+    /* Record the sampled density needed to MIS-weight the next hit. */
     for (int lane = 0; lane < 8; lane++) {
         p->active[lane] = (
             p->active[lane] &&
@@ -706,5 +901,25 @@ void renderer3d_path_bounce_x8(
             records.mat[lane].emission.g <= 0.0f &&
             records.mat[lane].emission.b <= 0.0f
         ) ? 1U : 0U;
+
+        if (p->active[lane] != 0U) {
+            p->previous_point.x[lane] =
+                records.point.x[lane] + normal.x[lane] * PATH_RAY_BIAS;
+            p->previous_point.y[lane] =
+                records.point.y[lane] + normal.y[lane] * PATH_RAY_BIAS;
+            p->previous_point.z[lane] =
+                records.point.z[lane] + normal.z[lane] * PATH_RAY_BIAS;
+
+            if (records.mat[lane].type == MATERIAL_DIELECTRIC) {
+                p->previous_bsdf_pdf[lane] = 0.0f;
+                p->previous_delta[lane] = 1U;
+            } else {
+                const float cosine = dir_dot_n[lane] > 0.0f
+                    ? dir_dot_n[lane]
+                    : 0.0f;
+                p->previous_bsdf_pdf[lane] = cosine / PI;
+                p->previous_delta[lane] = 0U;
+            }
+        }
     }
 }

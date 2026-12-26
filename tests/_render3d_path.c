@@ -6,8 +6,10 @@
 #include <renderer3d/path/bounce.h>
 #include <renderer3d/random/random.h>
 #include <renderer3d/path/trace.h>
+#include <renderer3d/path/nee.h>
 
 #include <vec3d/vector.h>
+#include <rt2constants.h>
 
 void test_renderer3d_path(void);
 
@@ -61,9 +63,10 @@ static void test_renderer3d_path_scalar_hit(void) {
     assert_float_near(vec3d_length(p.ray.direction), 1.0f, 1e-5f);
     assert(p.ray.direction.z > 0.0f);
 
-    assert_float_near(p.radiance.r, 0.0f, 1e-6f);
-    assert_float_near(p.radiance.g, 0.0f, 1e-6f);
-    assert_float_near(p.radiance.b, 0.0f, 1e-6f);
+    /* The constant environment is explicitly sampled at this diffuse hit. */
+    assert(p.radiance.r > 0.0f);
+    assert(p.radiance.g > 0.0f);
+    assert(p.radiance.b > 0.0f);
 }
 
 static void test_renderer3d_path_scalar_miss(void) {
@@ -106,6 +109,65 @@ static void test_renderer3d_path_scalar_miss(void) {
 
     // A miss must not consume random numbers.
     assert(rng.state == 123U);
+}
+
+static void test_environment_mis_weight_scalar_and_x8(void) {
+    puts("Testing environment MIS scalar/x8");
+    const scene s = {0};
+    const color environment = {0.6f, 0.4f, 0.2f};
+    const float expected_weight = renderer3d_path_mis_weight(
+        0.5f,
+        1.0f / (2.0f * PI)
+    );
+
+    path scalar = {
+        .ray = {
+            .origin = {0.0f, 0.0f, 0.0f},
+            .direction = {0.0f, 0.0f, -1.0f}
+        },
+        .throughput = {1.0f, 1.0f, 1.0f},
+        .previous_bsdf_pdf = 0.5f,
+        .previous_delta = 0U,
+        .active = 1U
+    };
+    renderer3d_rng scalar_rng;
+    renderer3d_rng_seed(&scalar_rng, 1U);
+    renderer3d_path_bounce(&s, &scalar, &scalar_rng, environment, 1U);
+    assert_float_near(scalar.radiance.r, environment.r * expected_weight, 1e-6f);
+    assert_float_near(scalar.radiance.g, environment.g * expected_weight, 1e-6f);
+    assert_float_near(scalar.radiance.b, environment.b * expected_weight, 1e-6f);
+
+    pathx8 lanes = {0};
+    const uint32_t seeds[8] = {1U,2U,3U,4U,5U,6U,7U,8U};
+    renderer3d_rngx8 lane_rng;
+    renderer3d_rng_seed_x8(&lane_rng, seeds);
+    for (int lane = 0; lane < 8; lane++) {
+        lanes.rays.direction.z[lane] = -1.0f;
+        lanes.throughput.r[lane] = 1.0f;
+        lanes.throughput.g[lane] = 1.0f;
+        lanes.throughput.b[lane] = 1.0f;
+        lanes.previous_bsdf_pdf[lane] = 0.5f;
+        lanes.active[lane] = 1U;
+    }
+
+    renderer3d_path_bounce_x8(&s, &lanes, &lane_rng, environment, 1U);
+    for (int lane = 0; lane < 8; lane++) {
+        assert_float_near(
+            lanes.radiance.r[lane],
+            environment.r * expected_weight,
+            1e-6f
+        );
+        assert_float_near(
+            lanes.radiance.g[lane],
+            environment.g * expected_weight,
+            1e-6f
+        );
+        assert_float_near(
+            lanes.radiance.b[lane],
+            environment.b * expected_weight,
+            1e-6f
+        );
+    }
 }
 
 static void test_renderer3d_path_scalar_inactive(void) {
@@ -218,9 +280,9 @@ static void test_renderer3d_path_x8_mixed_hits(void) {
             assert_float_near(vec3d_length(direction), 1.0f, 1e-5f);
             assert(direction.z > 0.0f);
 
-            assert_float_near(p.radiance.r[lane], 0.0f, 1e-6f);
-            assert_float_near(p.radiance.g[lane], 0.0f, 1e-6f);
-            assert_float_near(p.radiance.b[lane], 0.0f, 1e-6f);
+            assert(p.radiance.r[lane] > 0.0f);
+            assert(p.radiance.g[lane] > 0.0f);
+            assert(p.radiance.b[lane] > 0.0f);
 
             // Hit lanes consume two random values.
             assert(rng.state[lane] != seeds[lane]);
@@ -389,6 +451,68 @@ static void test_renderer3d_path_rr_zero_throughput(void) {
     // Three diffuse bounces consume six random values.
     // Roulette must not consume a seventh value.
     assert(rng.state == renderer3d_test_rng_state_after(123U, 6U));
+}
+
+static void test_path_emissive_hit_uses_mis_scalar_and_x8(void) {
+    puts("Testing emissive-hit MIS scalar/x8");
+    scene_quad light = {
+        .geometry = {
+            .corner = {-1.0f, 2.0f, -1.0f},
+            .u_axis = {2.0f, 0.0f, 0.0f},
+            .v_axis = {0.0f, 0.0f, 2.0f}
+        },
+        .material = {
+            .albedo = {0.0f, 0.0f, 0.0f},
+            .emission = {5.0f, 2.0f, 1.0f}
+        }
+    };
+    const scene s = {.quads = &light, .quad_count = 1U};
+
+    path scalar = {
+        .ray = {
+            .origin = {0.0f, 0.0f, 0.0f},
+            .direction = {0.0f, 1.0f, 0.0f}
+        },
+        .throughput = {1.0f, 1.0f, 1.0f},
+        .previous_bsdf_pdf = 0.5f,
+        .previous_point = {0.0f, 0.0f, 0.0f},
+        .previous_delta = 0U,
+        .active = 1U
+    };
+    renderer3d_rng scalar_rng;
+    renderer3d_rng_seed(&scalar_rng, 1U);
+    renderer3d_path_bounce(&s, &scalar, &scalar_rng, (color){0}, 1U);
+    assert_float_near(scalar.radiance.r, 1.0f, 1e-5f);
+    assert_float_near(scalar.radiance.g, 0.4f, 1e-5f);
+    assert_float_near(scalar.radiance.b, 0.2f, 1e-5f);
+    assert(scalar.active == 0U);
+
+    pathx8 lanes = {0};
+    const uint32_t seeds[8] = {1U,2U,3U,4U,5U,6U,7U,8U};
+    renderer3d_rngx8 lane_rng;
+    renderer3d_rng_seed_x8(&lane_rng, seeds);
+    for (int lane = 0; lane < 8; lane++) {
+        lanes.rays.direction.y[lane] = 1.0f;
+        lanes.throughput.r[lane] = 1.0f;
+        lanes.throughput.g[lane] = 1.0f;
+        lanes.throughput.b[lane] = 1.0f;
+        lanes.previous_bsdf_pdf[lane] = 0.5f;
+        lanes.active[lane] = 1U;
+    }
+
+    renderer3d_path_bounce_x8(
+        &s,
+        &lanes,
+        &lane_rng,
+        (color){0},
+        1U
+    );
+    for (int lane = 0; lane < 8; lane++) {
+        assert_float_near(lanes.radiance.r[lane], 1.0f, 1e-5f);
+        assert_float_near(lanes.radiance.g[lane], 0.4f, 1e-5f);
+        assert_float_near(lanes.radiance.b[lane], 0.2f, 1e-5f);
+        assert(lanes.active[lane] == 0U);
+    }
 }
 
 static void test_renderer3d_path_nee_direct_light_scalar(void) {
@@ -599,12 +723,14 @@ void test_renderer3d_path(void) {
 
     test_renderer3d_path_scalar_hit();
     test_renderer3d_path_scalar_miss();
+    test_environment_mis_weight_scalar_and_x8();
     test_renderer3d_path_scalar_inactive();
     test_renderer3d_path_x8_mixed_hits();
     test_renderer3d_path_rr_scalar_survive();
     test_renderer3d_path_rr_scalar_terminate();
     test_renderer3d_path_rr_zero_throughput();
     test_renderer3d_path_rr_x8();
+    test_path_emissive_hit_uses_mis_scalar_and_x8();
     test_renderer3d_path_nee_direct_light_scalar();
     test_renderer3d_path_nee_no_double_count_primary_hit();
 }

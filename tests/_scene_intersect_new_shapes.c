@@ -14,7 +14,7 @@ static void assert_near_local(float a, float b) {
 static void test_scene_disk(void) {
     puts("Testing scene intersect disk");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_disk(&s, (disk3d){{0,0,-5},{0,0,1},2.0f}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{0,0,0},{0,0,-1}}, &rec) == 1);
@@ -26,7 +26,7 @@ static void test_scene_disk(void) {
 static void test_scene_rectangle(void) {
     puts("Testing scene intersect rectangle");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_rectangle(&s, (rectangle3d){{0,0,-5},{1,0,0},{0,1,0}}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{0.5f,0.5f,0},{0,0,-1}}, &rec) == 1);
@@ -38,7 +38,7 @@ static void test_scene_rectangle(void) {
 static void test_scene_triangle(void) {
     puts("Testing scene intersect triangle");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_triangle(&s, (triangle3d){{-1,-1,-5},{1,-1,-5},{0,1,-5}}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{0,0,0},{0,0,-1}}, &rec) == 1);
@@ -50,7 +50,7 @@ static void test_scene_triangle(void) {
 static void test_scene_cylinder(void) {
     puts("Testing scene intersect cylinder");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_cylinder(&s, (cylinder3d){{0,0,-5},{0,1,0},1.0f,2.0f}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{2,0,-5},{-1,0,0}}, &rec) == 1);
@@ -62,7 +62,7 @@ static void test_scene_cylinder(void) {
 static void test_scene_cone(void) {
     puts("Testing scene intersect cone");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_cone(&s, (cone3d){{0,0,-5},{0,1,0},1.0f,2.0f}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{0,-1,-5},{0,1,0}}, &rec) == 1);
@@ -74,7 +74,7 @@ static void test_scene_cone(void) {
 static void test_scene_capsule(void) {
     puts("Testing scene intersect capsule");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_capsule(&s, (capsule3d){{0,-1,-5},{0,1,-5},0.5f}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{2,0,-5},{-1,0,0}}, &rec) == 1);
@@ -86,7 +86,7 @@ static void test_scene_capsule(void) {
 static void test_scene_torus(void) {
     puts("Testing scene intersect torus");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_torus(&s, (torus3d){{0,0,-5},{0,1,0},2.0f,0.5f}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{3,0,-5},{-1,0,0}}, &rec) == 1);
@@ -99,7 +99,7 @@ static void test_scene_torus(void) {
 static void test_scene_aabb(void) {
     puts("Testing scene intersect aabb");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_aabb(&s, (aabb3d){{-1,-1,-6},{1,1,-4}}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{0,0,0},{0,0,-1}}, &rec) == 1);
@@ -111,7 +111,7 @@ static void test_scene_aabb(void) {
 static void test_scene_annulus(void) {
     puts("Testing scene intersect annulus");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_annulus(&s, (annulus3d){{0,0,-5},{0,0,1},1.0f,2.0f}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{1.5f,0,0},{0,0,-1}}, &rec) == 1);
@@ -123,7 +123,7 @@ static void test_scene_annulus(void) {
 static void test_scene_quad(void) {
     puts("Testing scene intersect quad");
     scene s = scene_create();
-    material mat = {{1,0,0},{0,0,0}};
+    material mat = {{1,0,0},{0,0,0},MATERIAL_DIFFUSE,1.0f};
     scene_add_quad(&s, (quad3d){{-1,-1,-5},{2,0,0},{0,2,0}}, mat);
     hit_record rec = {0}; rec.t = 1e30f;
     assert(scene_intersect_ray(&s, (ray3d){{0,0,0},{0,0,-1}}, &rec) == 1);

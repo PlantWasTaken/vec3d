@@ -750,6 +750,34 @@ static void test_random_on_cylinder(void)
     cylinder3dx8_random_on_surface(&input_cylinder, &input_u, &result);
 
     check_vec3dx8(&result, &expected);
+
+    /* Side/cap selection follows actual side and cap surface areas. */
+    const cylinder3d equal_area_cylinder = {
+        .center = {0.0f, 0.0f, 0.0f},
+        .axis = {0.0f, 1.0f, 0.0f},
+        .radius = 1.0f,
+        .height = 1.0f
+    };
+    const vec3d area_sample = cylinder3d_random_on_surface(
+        equal_area_cylinder,
+        (vec3d){0.4f, 0.0f, 0.5f}
+    );
+    assert_near(area_sample.y, 0.0f);
+
+    cylinder3dx8 area_cylinder = {0};
+    vec3dx8 area_random = {0};
+    vec3dx8 area_result = {0};
+    for (int lane = 0; lane < 8; lane++) {
+        area_cylinder.axis.y[lane] = 1.0f;
+        area_cylinder.radius[lane] = 1.0f;
+        area_cylinder.height[lane] = 1.0f;
+        area_random.x[lane] = 0.4f;
+        area_random.z[lane] = 0.5f;
+    }
+    cylinder3dx8_random_on_surface(&area_cylinder, &area_random, &area_result);
+    for (int lane = 0; lane < 8; lane++) {
+        assert_near(area_result.y[lane], 0.0f);
+    }
 }
 
 static void test_random_in_aabb(void)

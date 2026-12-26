@@ -35,7 +35,7 @@ static void cylinder3d_build_basis(vec3d axis, vec3d *tangent, vec3d *bitangent)
 
 vec3d cylinder3d_random_on_surface(cylinder3d cylinder, vec3d u)
 {
-    const float side_probability = cylinder.height / (cylinder.height + 2.0f * cylinder.radius);
+    const float side_probability = cylinder.height / (cylinder.height + cylinder.radius);
     const float theta = PI2 * u.y;
     const float cp = cosf(theta);
     const float sp = sinf(theta);
@@ -78,7 +78,6 @@ void cylinder3dx8_random_on_surface(
     const __m256 neg_one = _mm256_set1_ps(-1.0f);
     const __m256 threshold = _mm256_set1_ps(0.999f);
     const __m256 two_pi = _mm256_set1_ps(PI2);
-    const __m256 two = _mm256_set1_ps(2.0f);
 
     const __m256 ax = _mm256_loadu_ps(cylinder->axis.x);
     const __m256 ay = _mm256_loadu_ps(cylinder->axis.y);
@@ -120,7 +119,7 @@ void cylinder3dx8_random_on_surface(
 
     const __m256 side_probability = _mm256_div_ps(
         height,
-        _mm256_add_ps(height, _mm256_mul_ps(two, radius))
+        _mm256_add_ps(height, radius)
     );
 
     const __m256 theta = _mm256_mul_ps(two_pi, uy);

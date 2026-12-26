@@ -22,4 +22,20 @@ void renderer3d_path_nee_aabbs(const scene *s, const hit_record *record, vec3d h
 
 void renderer3d_path_nee_all(const scene *s, const hit_record *record, vec3d hit_point, vec3d normal, path *p, renderer3d_rng *rng);
 
+float renderer3d_path_mis_weight(float sampled_pdf, float other_pdf);
+float renderer3d_path_light_pdf(
+    const scene *s,
+    const hit_record *light_record,
+    vec3d sample_origin
+);
+void renderer3d_path_nee_environment(
+    const scene *s,
+    vec3d hit_point,
+    vec3d normal,
+    path *p,
+    renderer3d_rng *rng,
+    color environment,
+    const material *mat
+);
+
 #endif

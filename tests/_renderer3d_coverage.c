@@ -15,6 +15,7 @@
 #include <renderer3d/scene/intersect.h>
 #include <vec3d/comp.h>
 #include <vec3d/vector.h>
+#include <rt2constants.h>
 
 static void check_color(color actual, color expected) {
     check_vec3d((vec3d){actual.r, actual.g, actual.b}, (vec3d){expected.r, expected.g, expected.b});
@@ -62,11 +63,30 @@ static void test_image_write_ppm(void) {
         assert(header[0] == 'P' && header[1] == '6');
         fseek(file, -12L, SEEK_END);
         assert(fread(pixels, 1U, 12U, file) == 12U);
-        /* last pixel is linear 0.25,0.5,0.75 -> sRGB encoded */
-        assert(pixels[9] > 120 && pixels[9] < 145);
-        assert(pixels[10] > 180 && pixels[10] < 195);
-        assert(pixels[11] > 215 && pixels[11] < 230);
+        /* ACES filmic mapping, saturation, then sRGB encoding. */
+        assert(pixels[9] > 170 && pixels[9] < 185);
+        assert(pixels[10] > 210 && pixels[10] < 230);
+        assert(pixels[11] > 225 && pixels[11] < 245);
         fclose(file);
+    }
+
+    {
+        image hdr = image_create(1U, 1U);
+        assert(hdr.pixels != NULL);
+        image_set_pixel(&hdr, 0U, 0U, (color){2.0f, 1.0f, 0.25f});
+        assert(image_write_ppm(&hdr, "build/test_image_hdr.ppm") == 1);
+
+        FILE *file = fopen("build/test_image_hdr.ppm", "rb");
+        unsigned char pixels[3];
+        assert(file != NULL);
+        assert(fseek(file, -3L, SEEK_END) == 0);
+        assert(fread(pixels, 1U, sizeof(pixels), file) == sizeof(pixels));
+        assert(pixels[0] > pixels[1]);
+        assert(pixels[1] > pixels[2]);
+        assert(pixels[0] < 255U);
+        fclose(file);
+        image_destroy(&hdr);
+        remove("build/test_image_hdr.ppm");
     }
 
     assert(image_write_ppm(NULL, "build/test_image_write.ppm") == 0);
@@ -108,7 +128,7 @@ static void test_light_diffuse_scalar_and_x8(void) {
     const material m = {.albedo = {1.0f, 0.5f, 0.25f}, .emission = {0}};
     const directional_light light = {.direction = {0.0f, -1.0f, 0.0f}, .c = {1.0f, 1.0f, 1.0f}};
     const color out = light_diffuse(m, light, (vec3d){0.0f, 1.0f, 0.0f});
-    check_color(out, (color){1.0f, 0.5f, 0.25f});
+    check_color(out, (color){1.0f / PI, 0.5f / PI, 0.25f / PI});
 
     {
         const color none = light_diffuse(m, light, (vec3d){0.0f, -1.0f, 0.0f});
@@ -135,35 +155,38 @@ static void test_light_diffuse_scalar_and_x8(void) {
         light_diffuse_x8(materials, &light8, &normal, &out8);
         for (int i = 0; i < 8; i++) {
             const float expected = (i % 2 == 0) ? 1.0f : 0.0f;
-            assert_near(out8.r[i], 1.0f * 1.0f * expected);
-            assert_near(out8.g[i], 0.5f * 0.5f * expected);
-            assert_near(out8.b[i], 0.25f * 0.25f * expected);
+            assert_near(out8.r[i], expected / PI);
+            assert_near(out8.g[i], 0.25f * expected / PI);
+            assert_near(out8.b[i], 0.0625f * expected / PI);
         }
     }
 }
 
 static void test_material_scatter_diffuse_scalar_and_x8(void) {
-    puts("Testing material_scatter_diffuse scalar/x8");
+    puts("Testing material_scatter scalar/x8");
 
-    const material m = {.albedo = {0.7f, 0.6f, 0.5f}, .emission = {0}};
+    const material m = {.albedo = {0.7f, 0.6f, 0.5f}, .emission = {0}, .type = MATERIAL_DIFFUSE, .ior = 1.0f};
     color attenuation = {0};
-    const vec3d dir = material_scatter_diffuse(m, (vec3d){0.0f, 1.0f, 0.0f}, (vec3d){0.2f, 0.3f, 0.0f}, &attenuation);
+    const vec3d dir = material_scatter(m, (vec3d){0.0f, -1.0f, 0.0f}, (vec3d){0.0f, 1.0f, 0.0f}, (vec3d){0.2f, 0.3f, 0.0f}, &attenuation);
     check_color(attenuation, m.albedo);
     assert(vec3d_length_sq(dir) > 0.0f);
 
     {
         material materials[8];
+        vec3dx8 incident = {0};
         vec3dx8 normals = {0};
         vec3dx8 random = {0};
         vec3dx8 dirs = {0};
         colorx8 att = {0};
         for (int i = 0; i < 8; i++) {
-            materials[i] = (material){.albedo = {0.1f * (float)(i + 1), 0.2f, 0.3f}, .emission = {0}};
+            materials[i] = (material){.albedo = {0.1f * (float)(i + 1), 0.2f, 0.3f}, .emission = {0}, .type = MATERIAL_DIFFUSE, .ior = 1.0f};
+            incident.y[i] = -1.0f;
             normals.y[i] = 1.0f;
             random.x[i] = 0.1f * (float)(i + 1);
             random.y[i] = 0.2f;
+            random.z[i] = 0.1f;
         }
-        material_scatter_diffuse_x8(materials, &normals, &random, &dirs, &att);
+        material_scatter_x8(materials, &incident, &normals, &random, &dirs, &att);
         for (int i = 0; i < 8; i++) {
             assert_near(att.r[i], materials[i].albedo.r);
             assert_near(att.g[i], materials[i].albedo.g);

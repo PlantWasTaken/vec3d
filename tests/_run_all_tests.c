@@ -24,6 +24,8 @@ void test_scene_intersect_new_shapes(void);
 void test_renderer3d_coverage(void);
 void test_geometry3d_shape_helpers(void);
 void test_renderer3d_nee_shapes(void);
+void test_renderer3d_material_dielectric(void);
+void test_renderer3d_image_denoise(void);
 
 int main(void)
 {
@@ -51,6 +53,8 @@ int main(void)
     test_renderer3d_coverage();
     test_geometry3d_shape_helpers();
     test_renderer3d_nee_shapes();
+    test_renderer3d_material_dielectric();
+    test_renderer3d_image_denoise();
 
     printf("All tests complete!\n");
     return 0;

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 
 #include <renderer3d/render/render.h>
 #include <renderer3d/image/types.h>
@@ -118,7 +119,7 @@ static void test_renderer3d_render_path_emission(void) {
 
     check_pixel(
         output.pixels[0],
-        (color){1.0f, 1.0f, 0.5f}
+        (color){2.0f, 1.0f, 0.5f}
     );
 
     free(output.pixels);
@@ -162,11 +163,52 @@ static void test_renderer3d_render_path_multiple_samples(void) {
     for (size_t i = 0U; i < 9U; i++) {
         check_pixel(
             output.pixels[i],
-            (color){1.0f, 0.75f, 0.25f}
+            (color){1.5f, 0.75f, 0.25f}
         );
     }
 
     free(output.pixels);
+}
+
+static void test_renderer3d_render_path_thread_determinism(void) {
+    puts("Testing path renderer threaded determinism");
+
+    scene_sphere sphere = {
+        .geometry = {
+            .center = {0.0f, 0.0f, -6.0f},
+            .radius = 4.0f
+        },
+        .material = {
+            .albedo = {0.7f, 0.3f, 0.2f},
+            .emission = {0.0f, 0.0f, 0.0f},
+            .type = MATERIAL_DIFFUSE,
+            .ior = 1.0f
+        }
+    };
+    scene s = {
+        .spheres = &sphere,
+        .sphere_count = 1U
+    };
+    camera3d camera = create_test_camera();
+    image serial = create_test_image(17U, 9U);
+    image parallel = create_test_image(17U, 9U);
+    const color background = {0.08f, 0.12f, 0.2f};
+
+    renderer3d_render_path_threads(
+        &s, &camera, &serial, background, 5U, 4U, 1U
+    );
+    renderer3d_render_path_threads(
+        &s, &camera, &parallel, background, 5U, 4U, 4U
+    );
+
+    assert(memcmp(
+        serial.pixels,
+        parallel.pixels,
+        17U * 9U * sizeof(color)
+    ) == 0);
+
+    free(serial.pixels);
+    free(parallel.pixels);
 }
 
 static void test_renderer3d_render_path_zero_depth(void) {
@@ -209,5 +251,6 @@ void test_renderer3d_render_path(void) {
     test_renderer3d_render_path_background();
     test_renderer3d_render_path_emission();
     test_renderer3d_render_path_multiple_samples();
+    test_renderer3d_render_path_thread_determinism();
     test_renderer3d_render_path_zero_depth();
 }

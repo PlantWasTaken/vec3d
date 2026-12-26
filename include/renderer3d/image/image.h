@@ -15,5 +15,6 @@ void image_set_pixel(
 );
 
 int image_write_ppm(const image *im, const char *filename);
+int image_denoise_atrous(image *im, float color_sigma);
 
 #endif
