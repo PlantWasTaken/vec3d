@@ -3,7 +3,7 @@
 
 #include <immintrin.h>
 
-vec3d aabb3d_random_in_aabb(aabb3d box, vec3d u)
+vec3d aabb3d_random_in_volume(aabb3d box, vec3d u)
 {
     const vec3d size = {
         .x = box.max.x - box.min.x,
@@ -18,7 +18,7 @@ vec3d aabb3d_random_in_aabb(aabb3d box, vec3d u)
     };
 }
 
-void aabb3dx8_random_in_aabb(
+void aabb3dx8_random_in_volume(
     const aabb3dx8 *restrict box,
     const vec3dx8 *restrict u,
     vec3dx8 *restrict r

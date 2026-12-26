@@ -149,9 +149,8 @@ void renderer3d_path_bounce(
             .z = renderer3d_rng_next_float(rng)
         };
 
-        const vec3d light_point = vec3d_random_in_sphere_surface_at(
-            light->geometry.center,
-            light->geometry.radius,
+        const vec3d light_point = sphere3d_random_on_surface(
+            light->geometry,
             random_light
         );
 
@@ -633,9 +632,8 @@ void renderer3d_path_bounce_x8(
                 .z = renderer3d_rng_next_float_x8_lane(rng, lane)
             };
 
-            const vec3d light_point = vec3d_random_in_sphere_surface_at(
-                light->geometry.center,
-                light->geometry.radius,
+            const vec3d light_point = sphere3d_random_on_surface(
+                light->geometry,
                 random_light
             );
 
